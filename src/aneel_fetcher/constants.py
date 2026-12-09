@@ -91,6 +91,6 @@ PACOTE_ABREVIADO: dict[str, str] = {
     ),
     "tarifa-social-de-energia-eletrica-beneficiarios": "tarifa-social-beneficiarios",
     "autos-de-infracao-cadastrados-pelas-areas-de-fiscalizacao-modelo-vigente-ate-2015": (  # noqa: E501
-        "autos-infracao-modelo-vigente"
+        "autos-infracao-modelo-antigo"
     ),
 }
