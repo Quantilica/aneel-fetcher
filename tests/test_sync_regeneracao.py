@@ -28,14 +28,14 @@ from aneel_fetcher.regen import (
 PATH = "/dataset/p1/resource/r1/download/componentes-tarifarias-2026.csv"
 HEADER = (
     '"DatGeracaoConjuntoDados";"DscResolucaoHomologatoria";"SigNomeAgente";'
-    '"NumCPFCNPJ";"VlrComponenteTarifario"\r\n'
+    '"NumCPFCNPJ";"DscComponenteTarifario";"VlrComponenteTarifario"\r\n'
 )
 
 
 def csv_body(stamp: str, valor: str = "26,66") -> bytes:
     rows = [
-        f'"{stamp}";"REH 3.565";"Âmbar Roraima";"02341470000144";"0"',
-        f'"{stamp}";"REH 3.565";"Âmbar Roraima";"02341470000144";"{valor}"',
+        f'"{stamp}";"REH 3.565";"Âmbar Roraima";"02341470000144";"TUSD";"0"',
+        f'"{stamp}";"REH 3.565";"Âmbar Roraima";"02341470000144";"TE";"{valor}"',
     ]
     return (HEADER + "\r\n".join(rows) + "\r\n").encode("utf-8")
 
@@ -224,3 +224,30 @@ def test_check_marca_o_recurso_morto(
     item = app.check_entry(entry, tmp_path / "raw")
     assert item.action == "skip-unavailable"
     assert item.reason == DEAD_IN_SOURCE_REASON
+
+
+def test_lake_nao_e_reconvertido_depois_de_regeracao(
+    app, fake_aneel: FakeAneel, tmp_path: Path
+) -> None:
+    """Segunda execução sobre arquivo regerado igual: o ``convert`` dá ``skipped``."""
+    pytest.importorskip("polars")
+    pytest.importorskip("quantilica.analytics.lake")
+    from aneel_fetcher.lake import converter
+
+    out, lake = tmp_path / "raw", tmp_path / "lake"
+    serve(fake_aneel, "2026-12-01", '"a"', 1)
+    sync(app, out)
+    primeira = converter.convert(out, lake)
+    assert (primeira.converted, primeira.skipped, primeira.errors) == (1, 0, [])
+
+    serve(fake_aneel, "2026-12-02", '"b"', 2)  # mesmo dado, carimbo e ETag novos
+    _, pulados = sync(app, out)
+    assert pulados == {"componentes-tarifarias_2026": REGENERATED_REASON}
+    segunda = converter.convert(out, lake)
+    assert (segunda.converted, segunda.skipped, segunda.errors) == (0, 1, [])
+
+    # Mudança real de dado: aí sim reconverte.
+    serve(fake_aneel, "2026-12-03", '"c"', 3, valor="27,00")
+    sync(app, out)
+    terceira = converter.convert(out, lake)
+    assert (terceira.converted, terceira.skipped, terceira.errors) == (1, 0, [])

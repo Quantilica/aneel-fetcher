@@ -11,7 +11,7 @@ from aneel_fetcher import catalog as cat
 from aneel_fetcher.catalog import (
     GROUP_ALIASES,
     GROUPS,
-    R1_DATASETS,
+    PADRAO_DATASETS,
     build_catalog,
     choose_representations,
     list_datasets,
@@ -96,7 +96,7 @@ def test_componentes_tarifarias_um_csv_por_ano(live: cat.Catalog) -> None:
     assert anos == list(range(2012, 2027))
     assert {e["ext"] for e in entries} == {"csv"}  # não o Parquet, que perde zeros
     assert all(e["group"] == "componentes-tarifarias" for e in entries)
-    assert all(e["tier"] == "r1" for e in entries)
+    assert all(e["tier"] == "padrao" for e in entries)
 
 
 def test_continuidade_vem_em_zip_por_decada(live: cat.Catalog) -> None:
@@ -139,44 +139,44 @@ def test_interrupcoes_trocam_de_dataset_na_quebra_de_esquema(
     v2 = list_datasets("interrupcoes-v2")
     assert sorted(e["year"] for e in v1) == list(range(2017, 2026))
     assert [e["year"] for e in v2] == [2026]
-    assert {e["tier"] for e in v1 + v2} == {"r2"}
+    assert {e["tier"] for e in v1 + v2} == {"pedido"}
     assert {e["ext"] for e in v1 + v2} == {"zip"}
     interrupcoes = [e["id"] for e in v1 + v2]
     assert len(set(interrupcoes)) == len(interrupcoes)
 
 
-def test_sync_padrao_e_so_a_r1(live: cat.Catalog) -> None:
-    r1 = list_datasets()
-    assert {e["tier"] for e in r1} == {"r1"}
-    assert {e["group"] for e in r1} == set(R1_DATASETS)
-    ids = [e["id"] for e in r1]
+def test_sync_padrao_e_so_o_padrao(live: cat.Catalog) -> None:
+    padrao = list_datasets()
+    assert {e["tier"] for e in padrao} == {"padrao"}
+    assert {e["group"] for e in padrao} == set(PADRAO_DATASETS)
+    ids = [e["id"] for e in padrao]
     assert len(set(ids)) == len(ids)
-    # Nada da R2 (33 GB de beneficiários da CDE, interrupções) entra no padrão.
-    assert not any(e["group"].startswith("interrupcoes") for e in r1)
-    assert not any("cde" in e["id"] for e in r1)
+    # Nada do que é sob pedido (33 GB da CDE, interrupções) entra no padrão.
+    assert not any(e["group"].startswith("interrupcoes") for e in padrao)
+    assert not any("cde" in e["id"] for e in padrao)
 
 
 def test_grupos_e_apelidos_resolvem() -> None:
     from aneel_fetcher.plugin import resolve_groups
 
     assert resolve_groups(None) == list(GROUPS)
-    assert resolve_groups(["padrao"]) == list(R1_DATASETS)
+    assert resolve_groups(["padrao"]) == list(PADRAO_DATASETS)
     assert resolve_groups(["interrupcoes"]) == ["interrupcoes-v1", "interrupcoes-v2"]
-    assert resolve_groups(["r2"]) == ["r2"]
+    assert resolve_groups(["pedido"]) == ["pedido"]
     assert set(GROUP_ALIASES["padrao"]) == set(GROUPS)
     with pytest.raises(ValueError):
         resolve_groups(["nao-existe"])
 
 
-def test_r2_e_tudo(live: cat.Catalog) -> None:
-    r2 = list_datasets("r2")
-    assert r2
-    assert {e["tier"] for e in r2} == {"r2"}
+def test_pedido_e_tudo(live: cat.Catalog) -> None:
+    pedido = list_datasets("pedido")
+    assert pedido
+    assert {e["tier"] for e in pedido} == {"pedido"}
     assert {e["id"] for e in list_datasets("tudo")} == {
         e["id"] for e in list_datasets()
-    } | {e["id"] for e in r2}
-    # A CDE (33 GB declarados) está na R2, nunca na R1.
-    assert any(e["package"] == "beneficiarios-da-cde" for e in r2)
+    } | {e["id"] for e in pedido}
+    # A CDE (33 GB declarados) é sob pedido, nunca do padrão.
+    assert any(e["package"] == "beneficiarios-da-cde" for e in pedido)
 
 
 def test_recursos_sem_formato_baixavel_ficam_catalogados(catalog: cat.Catalog) -> None:
@@ -199,8 +199,8 @@ def test_entradas_tem_o_que_o_plano_precisa(live: cat.Catalog) -> None:
 def test_linhas_do_list_filtram_por_grupo_e_camada(catalog: cat.Catalog) -> None:
     rows = catalog.rows("componentes-tarifarias")
     assert {r["package"] for r in rows} == {"componentes-tarifarias"}
-    assert catalog.rows(tier="r1")
-    assert all(r["tier"] == "r1" for r in catalog.rows(tier="r1"))
+    assert catalog.rows(tier="padrao")
+    assert all(r["tier"] == "padrao" for r in catalog.rows(tier="padrao"))
 
 
 def test_ckan_fora_do_ar_da_catalogo_vazio(monkeypatch: pytest.MonkeyPatch) -> None:

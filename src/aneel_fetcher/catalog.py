@@ -3,15 +3,15 @@
 A lista de arquivos vem do CKAN a cada execução (``package_search``, uma consulta
 por processo): ano novo de ``componentes-tarifarias`` ou mês novo de beneficiários
 da CDE aparecem sem mudar o código. O que é estático é a **regra**: qual recurso
-alimenta qual dataset do lake, em que camada (``r1``, ``r2`` ou ``listed``) e como o
-período sai do nome do arquivo.
+alimenta qual dataset do lake, em que camada (``padrao``, ``pedido`` ou
+``catalogo``) e como o período sai do nome do arquivo.
 
 Camadas:
 
-- ``r1``: baixado pelo ``sync`` padrão e convertido para o lake.
-- ``r2``: baixável sob pedido (``sync interrupcoes``, ``sync r2``, ``sync tudo``);
-  não entra no ``sync`` padrão.
-- ``listed``: aparece no ``list``, mas não é baixado (documentação em PDF, gêmeos em
+- ``padrao``: baixado pelo ``sync`` padrão e convertido para o lake.
+- ``pedido``: baixável sob pedido (``sync interrupcoes``, ``sync pedido``,
+  ``sync tudo``); não entra no ``sync`` padrão.
+- ``catalogo``: aparece no ``list``, mas não é baixado (documentação em PDF, gêmeos em
   XML/JSON/outro formato, atalhos externos).
 
 **Uma representação por conteúdo.** O mesmo dado costuma sair em CSV, ZIP e Parquet,
@@ -51,7 +51,7 @@ __all__ = [
     "Catalog",
     "CatalogItem",
     "Rule",
-    "R1_DATASETS",
+    "PADRAO_DATASETS",
     "build_catalog",
     "catalog_rows",
     "choose_representations",
@@ -63,7 +63,7 @@ __all__ = [
 
 logger = logging.getLogger(__name__)
 
-Tier = Literal["r1", "r2", "listed"]
+Tier = Literal["padrao", "pedido", "catalogo"]
 Period = Literal["static", "year", "decade"]
 
 PKG_CONTINUIDADE = "indicadores-coletivos-de-continuidade-dec-e-fec"
@@ -84,7 +84,7 @@ class Rule:
             Grupos nomeados: ``year`` (período anual) ou ``a`` e ``b`` (período
             em faixa, como ``2020-2029``).
         dataset: Id do dataset do lake (kebab-case) e pasta do bruto.
-        tier: ``r1``, ``r2`` ou ``listed``.
+        tier: ``padrao``, ``pedido`` ou ``catalogo``.
         period: ``static`` (um arquivo, sobrescrito pela fonte), ``year`` (um
             arquivo por ano) ou ``decade`` (um arquivo por faixa de anos).
         eras: Pares ``(ano inicial, dataset)`` que trocam o dataset a partir de
@@ -121,7 +121,7 @@ CATALOG_RULES: tuple[Rule, ...] = (
         PKG_CONTINUIDADE,
         _rx(r"indicadores-continuidade-coletivos-(?P<a>\d{4})-(?P<b>\d{4})"),
         "continuidade",
-        "r1",
+        "padrao",
         "decade",
     ),
     Rule(
@@ -130,33 +130,33 @@ CATALOG_RULES: tuple[Rule, ...] = (
             r"indicadores-continuidade-coletivos-compensacao-(?P<a>\d{4})-(?P<b>\d{4})"
         ),
         "continuidade-compensacao",
-        "r2",
+        "pedido",
         "decade",
     ),
     Rule(
         PKG_CONTINUIDADE,
         _rx(r"indicadores-continuidade-coletivos-limite"),
         "continuidade-limite",
-        "r1",
+        "padrao",
     ),
     Rule(
         PKG_CONTINUIDADE,
         _rx(r"indicadores-continuidade-coletivos-atributos"),
         "continuidade-atributos",
-        "r1",
+        "padrao",
     ),
     Rule(
         PKG_CONTINUIDADE,
         _rx(r"dominio-indicadores"),
         "continuidade-dominio",
-        "r2",
+        "pedido",
     ),
     # Componentes tarifárias: um arquivo por ano.
     Rule(
         PKG_COMPONENTES,
         _rx(r"componentes-tarifarias-(?P<year>\d{4})"),
         "componentes-tarifarias",
-        "r1",
+        "padrao",
         "year",
     ),
     # Bandeiras tarifárias: três tabelas pequenas, sobrescritas pela fonte.
@@ -164,32 +164,32 @@ CATALOG_RULES: tuple[Rule, ...] = (
         PKG_BANDEIRAS,
         _rx(r"bandeira-tarifaria-acionamento"),
         "bandeiras-acionamento",
-        "r1",
+        "padrao",
     ),
     Rule(
         PKG_BANDEIRAS,
         _rx(r"bandeira-tarifaria-adicional"),
         "bandeiras-adicional",
-        "r1",
+        "padrao",
     ),
     Rule(
         PKG_BANDEIRAS,
         _rx(r"bandeira-tarifaria-conta-bandeira"),
         "bandeiras-conta-bandeira",
-        "r1",
+        "padrao",
     ),
     # SIGA: dois CSVs de mesmo esquema (o "diario" é o gerado mais recentemente).
     Rule(
         PKG_SIGA,
         _rx(r"siga-empreendimentos-geracao-diario"),
         "siga-empreendimentos",
-        "r1",
+        "padrao",
     ),
     Rule(
         PKG_SIGA,
         _rx(r"siga-empreendimentos-geracao"),
         "siga-empreendimentos",
-        "listed",
+        "catalogo",
         note="mesmo esquema do arquivo 'diario'; a geração semanal fica de gêmeo",
     ),
     # Tarifas homologadas das distribuidoras.
@@ -197,29 +197,29 @@ CATALOG_RULES: tuple[Rule, ...] = (
         PKG_TARIFAS,
         _rx(r"tarifas-homologadas-distribuidoras-energia-eletrica"),
         "tarifas-distribuidoras",
-        "r1",
+        "padrao",
     ),
     # Interrupções: um ZIP por ano; o esquema muda em 2026 (18 para 26 colunas).
     Rule(
         PKG_INTERRUPCOES,
         _rx(r"interrupcoes-energia-eletrica-(?P<year>\d{4})"),
         "interrupcoes-v1",
-        "r2",
+        "pedido",
         "year",
         eras=((INTERRUPCOES_V2_FROM, "interrupcoes-v2"),),
     ),
 )
 
-#: Datasets da R1 (o ``sync`` padrão), na ordem das regras.
-R1_DATASETS: tuple[str, ...] = tuple(
-    dict.fromkeys(r.dataset for r in CATALOG_RULES if r.tier == "r1")
+#: Datasets do ``sync`` padrão, na ordem das regras.
+PADRAO_DATASETS: tuple[str, ...] = tuple(
+    dict.fromkeys(r.dataset for r in CATALOG_RULES if r.tier == "padrao")
 )
 
-_R2_NAMED: tuple[str, ...] = tuple(
+_PEDIDO_NAMED: tuple[str, ...] = tuple(
     dict.fromkeys(
         dataset
         for r in CATALOG_RULES
-        if r.tier == "r2"
+        if r.tier == "pedido"
         for dataset in (r.dataset, *(d for _, d in r.eras))
     )
 )
@@ -238,21 +238,21 @@ _GROUP_TITLES: dict[str, str] = {
 
 GROUPS: dict[str, dict[str, Any]] = {
     dataset: {"name": _GROUP_TITLES.get(dataset, dataset), "entries": []}
-    for dataset in R1_DATASETS
+    for dataset in PADRAO_DATASETS
 }
 
 ALIAS_TUDO = "tudo"
 
 GROUP_ALIASES: dict[str, list[str]] = {
-    "padrao": list(R1_DATASETS),
+    "padrao": list(PADRAO_DATASETS),
     "interrupcoes": ["interrupcoes-v1", "interrupcoes-v2"],
-    "r2": ["r2"],
+    "pedido": ["pedido"],
     ALIAS_TUDO: [ALIAS_TUDO],
-    **{dataset: [dataset] for dataset in _R2_NAMED},
+    **{dataset: [dataset] for dataset in _PEDIDO_NAMED},
 }
-"""Apelidos do ``sync``. ``padrao`` é a R1; ``interrupcoes``, ``r2`` e ``tudo``
-(R1 mais R2) não entram no ``sync`` sem argumentos, que baixa só os grupos de
-:data:`GROUPS`."""
+"""Apelidos do ``sync``. ``padrao`` é o mesmo que ``sync`` sem argumentos;
+``interrupcoes``, ``pedido`` e ``tudo`` (padrão mais pedido) só rodam quando pedidos,
+porque o ``sync`` sem argumentos baixa apenas os grupos de :data:`GROUPS`."""
 
 
 # --------------------------------------------------------------------------- #
@@ -491,26 +491,26 @@ def classify_package(package: dict[str, Any]) -> list[CatalogItem]:
                         if rule
                         else (name if reason == "gemeo" else None)
                     ),
-                    tier="listed",
+                    tier="catalogo",
                     downloadable=False,
                     reason=reason,
                     note=note,
                 )
             )
             continue
-        if rule is not None and rule.tier == "listed":
+        if rule is not None and rule.tier == "catalogo":
             items.append(
                 CatalogItem(
                     **common,
                     dataset=rule.dataset,
-                    tier="listed",
+                    tier="catalogo",
                     downloadable=False,
                     reason="gemeo",
                     note=rule.note,
                 )
             )
             continue
-        tier: Tier = rule.tier if rule is not None else "r2"
+        tier: Tier = rule.tier if rule is not None else "pedido"
         dataset, entry = _entry_for(
             package=name,
             resource=res,
@@ -520,7 +520,9 @@ def classify_package(package: dict[str, Any]) -> list[CatalogItem]:
             match=match,
             tier=tier,
         )
-        note = rule.note if rule else "conjunto fora da R1; baixável sob pedido"
+        note = (
+            rule.note if rule else "conjunto fora do sync padrão; baixável sob pedido"
+        )
         if fmt == "PARQUET":
             note = (
                 "só há Parquet deste conteúdo (identificadores podem ter perdido "
@@ -549,14 +551,15 @@ class Catalog:
     def entries(self, group: str) -> list[dict[str, Any]]:
         """Entradas baixáveis de um grupo.
 
-        ``group`` é um dataset (``componentes-tarifarias``), ``r2`` (toda a R2) ou
-        ``tudo`` (R1 mais R2). Grupo sem arquivo devolve lista vazia.
+        ``group`` é um dataset (``componentes-tarifarias``), ``pedido`` (tudo o que
+        é baixável sob pedido) ou ``tudo`` (padrão mais pedido). Grupo sem arquivo
+        devolve lista vazia.
         """
         out: list[dict[str, Any]] = []
         for item in self.items:
             if not item.downloadable or item.entry is None:
                 continue
-            if group == ALIAS_TUDO or (group == "r2" and item.tier == "r2"):
+            if group == ALIAS_TUDO or (group == "pedido" and item.tier == "pedido"):
                 out.append(dict(item.entry))
             elif item.dataset == group:
                 out.append(dict(item.entry))
@@ -625,7 +628,7 @@ def use_catalog(
 
 
 def list_datasets(group: str | None = None) -> list[dict[str, Any]]:
-    """Entradas baixáveis de um grupo, ou da R1 inteira sem argumento.
+    """Entradas baixáveis de um grupo, ou o ``sync`` padrão inteiro sem argumento.
 
     Falha do CKAN vira lista vazia e uma linha de erro no log: o ``sync`` e o
     ``check`` tratam catálogo vazio como erro (saída 1), sem traceback.
@@ -637,7 +640,7 @@ def list_datasets(group: str | None = None) -> list[dict[str, Any]]:
         return []
     if group is None:
         entries: list[dict[str, Any]] = []
-        for dataset in R1_DATASETS:
+        for dataset in PADRAO_DATASETS:
             entries.extend(catalog.entries(dataset))
         return entries
     return catalog.entries(group)

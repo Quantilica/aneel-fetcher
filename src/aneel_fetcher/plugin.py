@@ -90,6 +90,18 @@ class AneelApp(FetcherApp):
         super().__init__(*args, **kwargs)
         self._dead: dict[str, str] = {}
 
+    def download_datasets(
+        self,
+        entries: list[dict[str, Any]],
+        output_dir: Path,
+        workers: int = 4,
+        *,
+        force: bool = False,
+    ) -> tuple[int, int, list[tuple[str, str]]]:
+        """Baixa as entradas; a lista de recursos mortos vale só para esta rodada."""
+        self._dead.clear()
+        return super().download_datasets(entries, output_dir, workers, force=force)
+
     def download_entry(
         self,
         entry: dict[str, Any],
@@ -186,17 +198,17 @@ def list_command(
     grupo: str | None = typer.Argument(
         None, help="Dataset ou conjunto do CKAN (padrão: todos)"
     ),
-    tier: str | None = typer.Option(None, help="r1, r2 ou listed"),
+    tier: str | None = typer.Option(None, help="padrao, pedido ou catalogo"),
     baixaveis: bool = typer.Option(
-        False, "--baixaveis", help="Só o que o fetcher baixa (r1 e r2)"
+        False, "--baixaveis", help="Só o que o fetcher baixa (padrao e pedido)"
     ),
     as_json: bool = typer.Option(False, "--json", help="Saída em JSON"),
 ) -> None:
     """Catálogo completo do CKAN da ANEEL, com o baixável marcado.
 
-    Cada linha é um recurso do portal. ``r1`` entra no ``sync`` padrão, ``r2`` é
-    baixável sob pedido (``sync interrupcoes``, ``sync r2``, ``sync tudo``) e
-    ``listed`` é só catálogo (documentação, gêmeos em outro formato, links).
+    Cada linha é um recurso do portal. ``padrao`` entra no ``sync`` padrão, ``pedido`` é
+    baixável sob pedido (``sync interrupcoes``, ``sync pedido``, ``sync tudo``) e
+    ``catalogo`` é só catálogo (documentação, gêmeos em outro formato, links).
     """
     rows = catalog_rows(grupo, tier)
     if baixaveis:
@@ -213,16 +225,17 @@ def list_command(
         )
     packages = {r["package"] for r in rows}
     baixa = [r for r in rows if r["downloadable"]]
-    by_tier = {t: sum(1 for r in baixa if r["tier"] == t) for t in ("r1", "r2")}
+    by_tier = {t: sum(1 for r in baixa if r["tier"] == t) for t in ("padrao", "pedido")}
     _out(
         f"\n{len(packages)} conjunto(s), {len(rows)} recurso(s): "
-        f"{len(baixa)} baixável(is) (R1 {by_tier['r1']}, R2 {by_tier['r2']}), "
+        f"{len(baixa)} baixável(is) (padrão {by_tier['padrao']}, "
+        f"sob pedido {by_tier['pedido']}), "
         f"{len(rows) - len(baixa)} só catalogado(s)."
     )
 
 
 def _replace_list_command() -> None:
-    """Troca o ``list`` padrão do SDK (só os grupos da R1) pelo catálogo completo."""
+    """Troca o ``list`` do SDK (só os grupos do padrão) pelo catálogo completo."""
     for info in fetcher.app.registered_commands:
         if info.name == "list":
             info.callback = list_command

@@ -30,7 +30,7 @@ class DatasetEntry:
     resource_id: str | None = None
     remote_size: int | None = None
     remote_modified: str | None = None
-    tier: str = "r1"
+    tier: str = "padrao"
 
     def to_dict(self) -> dict[str, Any]:
         """Converte a entrada em dict."""
