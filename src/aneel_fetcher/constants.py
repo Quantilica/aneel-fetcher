@@ -50,3 +50,47 @@ STAMP_COLUMN = "DatGeracaoConjuntoDados"
 
 #: Ano a partir do qual o esquema das interrupções é o segundo (26 colunas).
 INTERRUPCOES_V2_FROM = 2026
+
+#: Palavras que saem do nome do conjunto do CKAN ao formar o id do dataset (artigos
+#: e preposições), além do nome da fonte (``aneel``) e dos anos.
+STOPWORDS: frozenset[str] = frozenset(
+    "a as o os de da do das dos e em na no nas nos para por pelo pela ao aos com "
+    "um uma ate aneel".split()
+)
+
+#: Abreviação dos nomes de conjunto que, mesmo sem artigos, preposições, nome da
+#: fonte e anos, passam de 40 caracteres. A chave é o nome do conjunto no CKAN.
+PACOTE_ABREVIADO: dict[str, str] = {
+    "relacao-de-empreendimentos-de-geracao-distribuida": (
+        "empreendimentos-geracao-distribuida"
+    ),
+    "indger-indicadores-gerenciais-da-distribuicao": "indger-indicadores-gerenciais",
+    "indicadores-de-qualidade-do-atendimento-telefonico": (
+        "qualidade-atendimento-telefonico"
+    ),
+    "indicadores-de-conformidade-do-nivel-de-tensao-em-regime-permanente": (
+        "conformidade-nivel-tensao"
+    ),
+    "ralie-relatorio-de-acompanhamento-da-expansao-da-oferta-de-geracao-de-energia-eletrica": (  # noqa: E501
+        "ralie"
+    ),
+    "liberacao-para-operacao-comercial-de-empreendimentos-de-geracao": (
+        "liberacao-operacao-comercial"
+    ),
+    "conta-desenvolvimento-energetico-cde-custeio-dos-beneficios-tarifarios": (
+        "cde-custeio-beneficios-tarifarios"
+    ),
+    "bpr-banco-de-precos-de-referencia-linha-de-transmissao": "bpr-linha-transmissao",
+    "atendimento-mmgd-mini-e-micro-geracao-distribuida": "atendimento-mmgd",
+    "gcem-gestao-de-informacoes-de-campos-eletromagneticos": "gcem",
+    "ocorrencias-emergenciais-nas-redes-de-distribuicao": (
+        "ocorrencias-emergenciais-distribuicao"
+    ),
+    "scs-sistema-de-controle-de-subvencoes-e-programas-sociais": (
+        "scs-subvencoes-programas-sociais"
+    ),
+    "tarifa-social-de-energia-eletrica-beneficiarios": "tarifa-social-beneficiarios",
+    "autos-de-infracao-cadastrados-pelas-areas-de-fiscalizacao-modelo-vigente-ate-2015": (  # noqa: E501
+        "autos-infracao-modelo-vigente"
+    ),
+}

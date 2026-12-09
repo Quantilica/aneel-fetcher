@@ -292,8 +292,8 @@ def test_inventario_lista_o_vigente_e_marca_o_superado(tmp_path: Path) -> None:
         True,
     )
     # Pasta sob pedido sem conversor: fora do inventário.
-    (raw / "beneficiarios-da-cde").mkdir()
-    (raw / "beneficiarios-da-cde" / "cde-01jan2026@20261101.zip").write_bytes(b"PK")
+    (raw / "beneficiarios-cde").mkdir()
+    (raw / "beneficiarios-cde" / "cde-01jan2026@20261101.zip").write_bytes(b"PK")
     # Sidecars e temporários nunca entram.
     Path(f"{novo}.manifest.json").write_text("{}")
     (raw / "componentes-tarifarias" / ".x.tmp").write_text("")

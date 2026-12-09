@@ -6,18 +6,16 @@ import datetime as dt
 from pathlib import Path
 from typing import Any
 
-from quantilica.core.storage import (
-    BaseDataRepository,
-    build_stamped_filename,
-    stamp_filename,
-)
+from quantilica.core.storage import BaseDataRepository, build_stamped_filename
 
 
 class DataRepository(BaseDataRepository):
-    """Guarda os brutos em ``<dataset>/<base>[_<período>]@AAAAMMDD.<ext>``.
+    """Guarda os brutos em ``<dataset>/<dataset>[_<período>][_<slug>]@AAAAMMDD.<ext>``.
 
-    A pasta é o id do dataset do lake (``entry["group"]``); o período vem de
-    ``year`` (e de ``slug``, que na faixa de anos guarda o ano final).
+    A pasta é o id do dataset (``entry["group"]``) e o arquivo começa por ela. O
+    período vem de ``year``; ``slug`` distingue os arquivos de um mesmo dataset
+    (na faixa de anos guarda o ano final; nos conjuntos sob pedido, o nome do
+    arquivo remoto).
     """
 
     def __init__(self, root: Path | str) -> None:
@@ -32,15 +30,11 @@ class DataRepository(BaseDataRepository):
         """Caminho local de uma entrada do catálogo."""
         group = entry.get("group", "default")
         ext = entry.get("ext", "csv")
-        base_id = entry.get("base_id", entry.get("id", "dataset"))
         year = entry.get("year")
         slug = entry.get("slug")
 
-        if year is None:
-            filename = stamp_filename(base_id, ext, last_modified)
-        else:
-            partition = f"{year}_{slug}" if slug else str(year)
-            filename = build_stamped_filename(
-                base_id, partition, ext=ext, timestamp=last_modified
-            )
+        partition = f"{year}_{slug}" if year is not None and slug else year or slug
+        filename = build_stamped_filename(
+            group, partition, ext=ext, timestamp=last_modified
+        )
         return self.storage.path_for(f"{group}/{filename}")

@@ -37,7 +37,7 @@ O fetcher declara **11 datasets** (os conjuntos que baixa e converte hoje). O po
 - Vários CSV são **regerados todo dia sem mudança de dado**: a coluna `DatGeracaoConjuntoDados` e o `ETag` mudam. O fetcher compara o conteúdo sem essa coluna e descarta a versão nova quando só o carimbo mudou; o lake não é reconvertido.
 - O portal **recusa conexões TLS** por alguns minutos depois de cerca de 140 requisições seguidas, e um `429` chega como página HTML. O fetcher espaça as requisições (uma a cada 2 s), usa poucas conexões e pausa o host inteiro num `429`.
 - Cerca de uma dúzia de recursos pequenos **redirecionam para a própria URL** (por exemplo `tarifasocial.csv`). O fetcher os trata como mortos na fonte: corta o laço na primeira volta e os conta como pulados.
-- O `sync` padrão baixa só os datasets acima. Os demais conjuntos (beneficiários da CDE, com cerca de 33 GB, MMGD, SAMP, ocorrências emergenciais, entre outros) aparecem no `list` e se baixam sob pedido (`sync pedido`, `sync tudo`); ainda não têm conversor para o lake.
+- O `sync` padrão baixa só os datasets acima. Os demais conjuntos (beneficiários da CDE, com cerca de 33 GB, MMGD, SAMP, ocorrências emergenciais, entre outros) aparecem no `list` e se baixam sob pedido (`sync pedido`, `sync tudo`); ainda não têm conversor para o lake. Cada um ocupa no bruto uma pasta com o nome do conjunto sem artigos, preposições, o nome da fonte e anos (`beneficiarios-da-cde` vira `beneficiarios-cde`), e o arquivo começa pelo nome da pasta.
 
 ## Como os conjuntos se relacionam
 

@@ -58,7 +58,7 @@ quantilica aneel sync -o /data/aneel
 # Baixar só um grupo, ou o que é sob pedido
 quantilica aneel sync componentes-tarifarias -o /data/aneel
 quantilica aneel sync interrupcoes -o /data/aneel
-quantilica aneel sync beneficiarios-da-cde -o /data/aneel   # cerca de 33 GB
+quantilica aneel sync beneficiarios-da-cde -o /data/aneel   # cerca de 33 GB (pasta beneficiarios-cde)
 
 # Converter o acervo bruto para o Universal Hive Parquet Lake
 quantilica aneel convert -i /data/aneel -o /data/lake
@@ -78,6 +78,8 @@ quantilica aneel convert -i /data/aneel -o /data/lake
 | `siga-empreendimentos` | empreendimentos de geração (retrato diário) | padrão |
 | `interrupcoes-v1`, `interrupcoes-v2` | interrupções, um ZIP por ano; o esquema muda em 2026 | sob pedido |
 | os demais conjuntos | beneficiários da CDE, MMGD, SAMP, ocorrências emergenciais etc. | sob pedido (sem conversor) |
+
+No bruto, cada dataset ocupa uma pasta de mesmo nome e o arquivo começa pelo nome da pasta (`componentes-tarifarias/componentes-tarifarias_2025@AAAAMMDD.zip`). Nos conjuntos sob pedido sem regra própria, o nome da pasta é o do conjunto no CKAN sem artigos, preposições, o nome da fonte e anos (`beneficiarios-da-cde` vira `beneficiarios-cde`), e o nome do arquivo remoto entra depois da pasta (`beneficiarios-cde_cde-beneficiarios-rede-basica-2017@AAAAMMDD.csv`). O nome original do conjunto continua valendo no `sync` e no `list`.
 
 ## Escolha do formato
 

@@ -39,6 +39,8 @@ from .constants import (
     FORMAT_EXT,
     FORMAT_PREFERENCE,
     INTERRUPCOES_V2_FROM,
+    PACOTE_ABREVIADO,
+    STOPWORDS,
 )
 
 __all__ = [
@@ -56,6 +58,7 @@ __all__ = [
     "catalog_rows",
     "choose_representations",
     "current_catalog",
+    "dataset_id_for_package",
     "list_datasets",
     "set_client",
     "use_catalog",
@@ -112,6 +115,33 @@ class Rule:
 
 def _rx(pattern: str) -> re.Pattern[str]:
     return re.compile(pattern)
+
+
+_YEAR_TOKEN = re.compile(r"^(19|20)\d{2}$")
+
+
+def dataset_id_for_package(package: str) -> str:
+    """Id do dataset (e nome da pasta do bruto) de um conjunto do CKAN sem regra.
+
+    O nome do conjunto perde artigos, preposições, o nome da fonte e os anos
+    (``beneficiarios-da-cde`` vira ``beneficiarios-cde``). Os nomes que ainda
+    passam de 40 caracteres têm abreviação explícita em
+    :data:`~aneel_fetcher.constants.PACOTE_ABREVIADO`. O nome original do conjunto
+    continua valendo na linha de comando (``sync beneficiarios-da-cde``).
+    """
+    if package in PACOTE_ABREVIADO:
+        return PACOTE_ABREVIADO[package]
+    tokens = [
+        t
+        for t in package.split("-")
+        if t and t not in STOPWORDS and not _YEAR_TOKEN.match(t)
+    ]
+    return "-".join(tokens) or package
+
+
+def resource_slug(stem: str) -> str:
+    """Nome do arquivo remoto em kebab-case: distingue os arquivos de um conjunto."""
+    return re.sub(r"[^a-z0-9]+", "-", stem.lower()).strip("-")
 
 
 #: Regras na ordem em que são testadas (a primeira que casa vale).
@@ -434,9 +464,12 @@ def _entry_for(
             base_id = dataset
             entry_id = f"{dataset}_{year}" + (f"_{slug}" if slug else "")
     else:
-        dataset = package
-        base_id = stem
-        entry_id = f"{package}__{stem}"
+        dataset = dataset_id_for_package(package)
+        base_id = dataset
+        slug = resource_slug(stem) or None
+        if slug == dataset:
+            slug = None
+        entry_id = "_".join(p for p in (dataset, slug) if p)
     entry = DatasetEntry(
         id=entry_id,
         base_id=base_id,
@@ -489,7 +522,9 @@ def classify_package(package: dict[str, Any]) -> list[CatalogItem]:
                     dataset=(
                         rule.dataset_for(None)
                         if rule
-                        else (name if reason == "gemeo" else None)
+                        else (
+                            dataset_id_for_package(name) if reason == "gemeo" else None
+                        )
                     ),
                     tier="catalogo",
                     downloadable=False,
@@ -551,9 +586,10 @@ class Catalog:
     def entries(self, group: str) -> list[dict[str, Any]]:
         """Entradas baixáveis de um grupo.
 
-        ``group`` é um dataset (``componentes-tarifarias``), ``pedido`` (tudo o que
-        é baixável sob pedido) ou ``tudo`` (padrão mais pedido). Grupo sem arquivo
-        devolve lista vazia.
+        ``group`` é um dataset (``componentes-tarifarias``), o nome de um conjunto do
+        CKAN (``beneficiarios-da-cde``), ``pedido`` (tudo o que é baixável sob
+        pedido) ou ``tudo`` (padrão mais pedido). Grupo sem arquivo devolve lista
+        vazia.
         """
         out: list[dict[str, Any]] = []
         for item in self.items:
@@ -561,7 +597,7 @@ class Catalog:
                 continue
             if group == ALIAS_TUDO or (group == "pedido" and item.tier == "pedido"):
                 out.append(dict(item.entry))
-            elif item.dataset == group:
+            elif item.dataset == group or item.package == group:
                 out.append(dict(item.entry))
         return out
 
