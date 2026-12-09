@@ -1,0 +1,18 @@
+_commit: v0.3.0-4-ga7b7654
+_src_path: https://github.com/Quantilica/fetcher-template.git
+author_email: daniel@dkko.me
+author_name: Komesu, D.K.
+cadencia: daily
+description: Coletor e conversor Lake Hive de dados abertos da ANEEL
+domain: energia
+dominio: energia
+has_lake: true
+homepage: https://dadosabertos.aneel.gov.br
+licenca: Sem licença declarada; dados públicos pela Lei 12.527/2011 (LAI) e Decreto
+  8.777/2016
+orgao: Agência Nacional de Energia Elétrica (ANEEL)
+package_name: aneel-fetcher
+package_slug: aneel_fetcher
+protocol: ckan
+source_id: aneel
+source_name: Agência Nacional de Energia Elétrica (ANEEL)
