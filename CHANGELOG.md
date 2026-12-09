@@ -9,6 +9,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Testes da política de frescor declarada (nome estável com o `Last-Modified`) e da saída do `convert` sem o extra `analysis`.
 - Primeira versão do `aneel-fetcher` (`quantilica aneel`), a partir do `fetcher-template`.
 - `list`: catálogo completo do CKAN da ANEEL (72 conjuntos e 634 recursos em 9/12/2026), com o que é baixado marcado (`padrao`, `pedido` ou `catalogo`) e o motivo de cada recurso que não é (documentação, gêmeo em outro formato, atalho externo).
 - `sync`: baixa uma representação por conteúdo, na ordem ZIP, CSV, Parquet (o Parquet da ANEEL converte `NumCPFCNPJ` e `NumCNPJDistribuidora` para inteiro e perde o zero à esquerda). O conjunto padrão são 9 datasets (continuidade DEC e FEC, componentes tarifárias, tarifas das distribuidoras, bandeiras tarifárias e empreendimentos de geração do SIGA); as interrupções e os demais conjuntos do portal são baixados sob pedido (`sync interrupcoes`, `sync pedido`, `sync tudo` ou o nome do conjunto).
