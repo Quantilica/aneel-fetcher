@@ -1,4 +1,4 @@
-"""File location management for aneel-fetcher."""
+"""Caminho local dos arquivos brutos do aneel-fetcher."""
 
 from __future__ import annotations
 
@@ -14,7 +14,11 @@ from quantilica.core.storage import (
 
 
 class DataRepository(BaseDataRepository):
-    """Manages local storage for aneel-fetcher raw files."""
+    """Guarda os brutos em ``<dataset>/<base>[_<período>]@AAAAMMDD.<ext>``.
+
+    A pasta é o id do dataset do lake (``entry["group"]``); o período vem de
+    ``year`` (e de ``slug``, que na faixa de anos guarda o ano final).
+    """
 
     def __init__(self, root: Path | str) -> None:
         super().__init__(root)
@@ -25,37 +29,18 @@ class DataRepository(BaseDataRepository):
         *,
         last_modified: dt.date | None = None,
     ) -> Path:
-        """Compute the local path for a dataset entry."""
+        """Caminho local de uma entrada do catálogo."""
         group = entry.get("group", "default")
         ext = entry.get("ext", "csv")
         base_id = entry.get("base_id", entry.get("id", "dataset"))
         year = entry.get("year")
-        month = entry.get("month")
-        quarter = entry.get("quarter")
         slug = entry.get("slug")
 
         if year is None:
             filename = stamp_filename(base_id, ext, last_modified)
-        elif month is not None:
-            partition = f"{year}-{month:02d}"
-            if slug:
-                partition = f"{partition}_{slug}"
-            filename = build_stamped_filename(
-                base_id, partition, ext=ext, timestamp=last_modified
-            )
-        elif quarter is not None:
-            partition = f"{year}-T{quarter:02d}"
-            if slug:
-                partition = f"{partition}_{slug}"
-            filename = build_stamped_filename(
-                base_id, partition, ext=ext, timestamp=last_modified
-            )
         else:
-            partition = str(year)
-            if slug:
-                partition = f"{partition}_{slug}"
+            partition = f"{year}_{slug}" if slug else str(year)
             filename = build_stamped_filename(
                 base_id, partition, ext=ext, timestamp=last_modified
             )
-
         return self.storage.path_for(f"{group}/{filename}")
