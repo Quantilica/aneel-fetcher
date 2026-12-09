@@ -251,3 +251,18 @@ def test_lake_nao_e_reconvertido_depois_de_regeracao(
     sync(app, out)
     terceira = converter.convert(out, lake)
     assert (terceira.converted, terceira.skipped, terceira.errors) == (1, 0, [])
+
+
+def test_pagina_de_bloqueio_com_200_nao_vira_arquivo(
+    app, fake_aneel: FakeAneel, tmp_path: Path
+) -> None:
+    """Soft-200: HTML de "Request Rejected" no lugar do CSV não entra no acervo."""
+    pagina = b"<html><head><title>Request Rejected</title></head><body>x</body></html>"
+    fake_aneel.files[PATH] = Served(
+        pagina, '"a"', http_date(2026, 12, 1), content_type="text/html"
+    )
+    out = tmp_path / "raw"
+    (baixados, total, erros), pulados = sync(app, out)
+    assert baixados == 0
+    assert erros and erros[0][0] == "componentes-tarifarias_2026"
+    assert not [p for p in out.rglob("*") if p.is_file()]
