@@ -60,7 +60,7 @@ Interrupções de fornecimento nas redes das distribuidoras de 2017 a 2025, uma 
 
 ## Conteúdo
 
-- Esquema idêntico de 2017 a 2025 (conferido nos cabeçalhos de 2017 e 2025, 18 colunas). Cada ZIP tem de 78 MB (2017) a 411 MB (2025) compactados.
+- Esquema idêntico de 2017 a 2025 (conferido nos cabeçalhos de 2017 e 2025, 18 colunas). O ZIP de 2017, convertido por inteiro em 9/12/2026 (fetcher 0.1.0), tem 3.474.016 linhas, com início de interrupção em todo o ano de 2017, programadas e não programadas. Cada ZIP tem de 78 MB (2017) a 411 MB (2025) compactados; os demais anos não foram convertidos nesta revisão.
 - A partir de 2026 o esquema muda; ver `interrupcoes-v2`.
 
 ## Variáveis
@@ -75,12 +75,12 @@ O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separado
 | `dscalimentadorsubestacao` | `DscAlimentadorSubestacao` | texto | Alimentador da subestação. | — | todo |
 | `dscsubestacaodistribuicao` | `DscSubestacaoDistribuicao` | texto | Subestação de distribuição. | — | todo |
 | `numordeminterrupcao` | `NumOrdemInterrupcao` | texto | Número de ordem da interrupção (por exemplo, `2025-1`; o formato varia entre anos). | — | todo |
-| `dsctipointerrupcao` | `DscTipoInterrupcao` | texto | Tipo da interrupção (por exemplo, Não Programada). | — | todo |
+| `dsctipointerrupcao` | `DscTipoInterrupcao` | texto | Tipo da interrupção: Programada ou Não Programada. | — | todo |
 | `idemotivointerrupcao` | `IdeMotivoInterrupcao` | texto | Código do motivo da interrupção. | — | todo |
 | `datiniciointerrupcao` | `DatInicioInterrupcao` | texto | Início da interrupção (AAAA-MM-DD HH:MM:SS). | — | todo |
 | `datfiminterrupcao` | `DatFimInterrupcao` | texto | Fim da interrupção (AAAA-MM-DD HH:MM:SS). | — | todo |
 | `dscfatogeradorinterrupcao` | `DscFatoGeradorInterrupcao` | texto | Fato gerador da interrupção, em texto livre (origem, tipo e causa). | — | todo |
-| `numniveltensao` | `NumNivelTensao` | texto | Nível de tensão (em volts; `9999` quando não informado). | — | todo |
+| `numniveltensao` | `NumNivelTensao` | texto | Nível de tensão (em volts; na amostra de 2025 aparece `9999`, que parece indicar nível não informado). | — | todo |
 | `numunidadeconsumidora` | `NumUnidadeConsumidora` | texto | Número de unidades consumidoras afetadas na linha. | — | todo |
 | `numconsumidorconjunto` | `NumConsumidorConjunto` | texto | Número de consumidores do conjunto. | — | todo |
 | `numano` | `NumAno` | texto | Ano da interrupção. | — | todo |
@@ -97,12 +97,12 @@ O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separado
 ## Cuidados de uso
 
 - **Duas eras, dois datasets.** Para uma série de 2017 a hoje, una `interrupcoes-v1` e `interrupcoes-v2` por seleção explícita de colunas: os nomes e o número de colunas diferem.
-- **`numniveltensao` igual a 9999** indica nível não informado.
+- **`numniveltensao` igual a 9999** aparece na amostra de 2025 e parece indicar nível não informado; confira com o dicionário oficial.
 - **Fato gerador em texto livre**, com variações de grafia entre anos (`INTERNO` e `INTERNA`).
 
 ## Exemplos
 
-Interrupções por tipo em 2025.
+Interrupções por tipo em 2017.
 
 ```python
 import duckdb
@@ -110,7 +110,7 @@ import duckdb
 duckdb.sql("""
     SELECT dsctipointerrupcao AS tipo, count(*) AS linhas
     FROM read_parquet('lake/aneel/interrupcoes-v1/**/*.parquet', hive_partitioning = true)
-    WHERE ano = 2025
+    WHERE ano = 2017
     GROUP BY 1 ORDER BY 2 DESC
 """).show()
 ```

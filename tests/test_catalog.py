@@ -164,8 +164,11 @@ def test_grupos_e_apelidos_resolvem() -> None:
     assert resolve_groups(["interrupcoes"]) == ["interrupcoes-v1", "interrupcoes-v2"]
     assert resolve_groups(["pedido"]) == ["pedido"]
     assert set(GROUP_ALIASES["padrao"]) == set(GROUPS)
+    # Conjunto do CKAN fora do padrão vale como id de dataset (sem apelido fixo).
+    assert resolve_groups(["beneficiarios-da-cde"]) == ["beneficiarios-da-cde"]
+    assert resolve_groups(["padrao", "continuidade"]) == list(PADRAO_DATASETS)
     with pytest.raises(ValueError):
-        resolve_groups(["nao-existe"])
+        resolve_groups(["Nome Inválido!"])
 
 
 def test_pedido_e_tudo(live: cat.Catalog) -> None:

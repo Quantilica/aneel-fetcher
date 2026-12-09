@@ -27,7 +27,12 @@ from pathlib import Path
 
 try:
     from quantilica.analytics.lake import DatasetSpec, SpecLakeConverter
-    from quantilica.core.lake import Planned, file_key, select_current
+    from quantilica.core.lake import (
+        Planned,
+        file_key,
+        partition_types_for,
+        select_current,
+    )
 except ImportError as exc:
     raise ImportError(
         "aneel_fetcher.lake requer o extra 'analysis': "
@@ -111,6 +116,13 @@ SPECS: dict[str, DatasetSpec] = {
         members="*.csv",
         required=(_STAMP, "codinterrupcao"),
     ),
+}
+
+
+#: Tipo declarado de cada chave de partição por dataset (``ano`` é inteiro; as
+#: demais, como ``decada``, são ``varchar``), como o ``_dataset.json`` as grava.
+PARTITION_TYPES: dict[str, dict[str, str]] = {
+    dataset: partition_types_for(spec.partition_keys) for dataset, spec in SPECS.items()
 }
 
 

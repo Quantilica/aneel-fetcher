@@ -57,7 +57,7 @@ Receita faturada, repasses e saldos da Conta Bandeira de cada distribuidora, por
 
 ## Conteúdo
 
-- Uma linha por distribuidora e mês, a partir de 2015-01 (amostra de 9/12/2026). 6,1 MB declarados no CKAN.
+- Uma linha por distribuidora e mês. Convertida por inteiro em 9/12/2026 (fetcher 0.1.0): 24.377 linhas, 114 distribuidoras (`sigagente` aparado), competências de 2015-01 a 2026-10.
 - As descrições das colunas `Vlr...` seguem o nome da coluna; o significado regulatório exato está no dicionário oficial (PDF), que o fetcher não baixa.
 
 ## Variáveis

@@ -60,7 +60,7 @@ Tarifas de aplicação (TUSD e TE) homologadas para as distribuidoras, por resol
 
 ## Conteúdo
 
-- Uma tabela única com o histórico de tarifas homologadas. A amostra de 9/12/2026 tem vigências a partir de 2010; a carga inteira não foi conferida nesta revisão.
+- Uma tabela única com o histórico de tarifas homologadas. Convertida por inteiro em 9/12/2026 (fetcher 0.1.0): 335.669 linhas, vigências de 2010-02-03 a 2027-12-01 (há vigências futuras), duas bases tarifárias (`Base Econômica` e `Tarifa de Aplicação`) e duas unidades (`kW` e `MWh`).
 - Esquema de 17 colunas.
 
 ## Variáveis
@@ -95,7 +95,7 @@ O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separado
 
 ## Cuidados de uso
 
-- **`vlrtusd` e `vlrte` como texto com vírgula decimal**, e valores como `,00`.
+- **`vlrtusd` e `vlrte` como texto com vírgula decimal** (em todas as 335.669 linhas há vírgula, nenhuma com ponto), e valores como `,00`.
 - **A mesma tarifa aparece em mais de uma base tarifária** (`dscbasetarifaria`); filtre a base antes de comparar.
 - **Compare com `componentes-tarifarias`** apenas depois de alinhar a resolução (`dscreh`).
 

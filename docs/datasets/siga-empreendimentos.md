@@ -62,8 +62,8 @@ Retrato diário dos empreendimentos de geração de energia elétrica outorgados
 
 ## Conteúdo
 
-- Retrato do dia, sem histórico: cada versão do bruto é um retrato. Esquema de 23 colunas (amostra de 9/12/2026).
-- A cobertura temporal vai das outorgas mais antigas ao dia da coleta; a data de entrada em operação mais antiga da amostra é 1953.
+- Retrato do dia, sem histórico: cada versão do bruto é um retrato. Convertido por inteiro em 9/12/2026 (fetcher 0.1.0): 24.767 linhas e 24.763 `codceg` distintos, em três fases (`Operação`, `Construção` e `Construção não iniciada`). Esquema de 23 colunas.
+- `datentradaoperacao` vai de `1900-01-03` (valor que parece ser um marcador, não uma data real) a 2026-11-27.
 
 ## Variáveis
 
@@ -106,7 +106,8 @@ O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separado
 - **Retrato do dia**: para série histórica, junte os retratos do bruto pelo carimbo `@AAAAMMDD`.
 - **Números como texto** com vírgula decimal e valores como `,00`.
 - **Titular em texto livre** (`dscproprieregimepariticipacao`): pode citar pessoa física; o fetcher espelha o texto sem tratamento.
-- **Um empreendimento pode ter várias linhas** (regime de participação); não conte linhas como usinas sem deduplicar por `codceg`.
+- **Alguns `codceg` se repetem** (24.767 linhas para 24.763 códigos distintos); não conte linhas como usinas sem deduplicar por `codceg`.
+- **`datentradaoperacao` com `1900-01-03`**: trate como valor ausente.
 
 ## Exemplos
 

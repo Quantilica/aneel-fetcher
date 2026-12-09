@@ -61,7 +61,7 @@ Indicadores de continuidade do fornecimento (DEC, FEC e número de consumidores)
 ## Conteúdo
 
 - Formato longo: uma linha por indicador, conjunto e período, com o mesmo esquema de 9 colunas desde 2000.
-- O ZIP de 2000-2009 tem 31.287 linhas de dados nas amostras gravadas em 9/12/2026 (arquivo inteiro não baixado nesta revisão); a cobertura anunciada vai de 2000 ao ano corrente.
+- O ZIP de 2000-2009, convertido por inteiro em 9/12/2026 (fetcher 0.1.0), tem 3.990.569 linhas, com `anoindice` de 2000 a 2009 e `numperiodoindice` de 1 a 12, para 10.033 conjuntos. Os ZIPs de 2010-2019 e 2020-2029 não foram convertidos nesta revisão.
 
 ## Variáveis
 
@@ -74,7 +74,7 @@ O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separado
 | `dscconjundconsumidoras` | `DscConjUndConsumidoras` | texto | Nome do conjunto de unidades consumidoras. | — | todo |
 | `sigagente` | `SigAgente` | texto | Sigla da distribuidora; preenchida com espaços à direita até 20 caracteres. | — | todo |
 | `numcnpj` | `NumCNPJ` | texto | CNPJ da distribuidora (14 dígitos, com zero à esquerda). | — | todo |
-| `sigindicador` | `SigIndicador` | texto | Sigla do indicador. Valores observados: DEC, FEC e NumCon. | — | todo |
+| `sigindicador` | `SigIndicador` | texto | Sigla do indicador. O arquivo de 2000-2009 traz 18 siglas (DEC, FEC, suas variantes `DECi`, `FECi`, `DECx`, `FECx`, `DEC1i`, `FEC1i` e outras, `NumCon` e `NumConsAgt`); o significado de cada uma está no dicionário oficial. | — | todo |
 | `anoindice` | `AnoIndice` | texto | Ano de apuração. | — | todo |
 | `numperiodoindice` | `NumPeriodoIndice` | texto | Período de apuração dentro do ano (nas amostras, de 1 a 12). | — | todo |
 | `vlrindiceenviado` | `VlrIndiceEnviado` | texto | Valor do indicador enviado pela distribuidora, com vírgula decimal; alguns valores vêm sem a parte inteira (`,64`). | — | todo |
@@ -91,19 +91,23 @@ O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separado
 - **`sigagente` com espaços à direita.** Aplique `trim` antes de juntar com outras fontes.
 - **Misturam-se indicadores de unidades diferentes na mesma coluna** (`vlrindiceenviado`): filtre por `sigindicador` antes de agregar.
 - **`datgeracaoconjuntodados` muda todo dia** sem que o dado mude; não use como data do indicador.
+- **Linhas repetidas na fonte.** No arquivo de 2000-2009, 3.990.569 linhas se reduzem a 2.588.077 linhas distintas (descontada a data de geração): cerca de 35% são repetições exatas (conversão de 9/12/2026). Deduplique antes de agregar (`SELECT DISTINCT * EXCLUDE (datgeracaoconjuntodados)`).
 
 ## Exemplos
 
-DEC médio anual por distribuidora em 2023 (valores com vírgula decimal).
+Valor de DEC de uma distribuidora por mês em 2005, sem as linhas repetidas da fonte.
 
 ```python
 import duckdb
 
 duckdb.sql("""
-    SELECT trim(sigagente) AS agente, anoindice, round(sum(replace(vlrindiceenviado, ',', '.')::DOUBLE), 1) AS soma_dec
-    FROM read_parquet('lake/aneel/continuidade/**/*.parquet', hive_partitioning = true)
-    WHERE sigindicador = 'DEC' AND anoindice = '2023'
-    GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 10
+    SELECT numperiodoindice AS mes, round(sum(replace(vlrindiceenviado, ',', '.')::DOUBLE), 1) AS soma_dec
+    FROM (
+        SELECT DISTINCT * EXCLUDE (datgeracaoconjuntodados)
+        FROM read_parquet('lake/aneel/continuidade/**/*.parquet', hive_partitioning = true)
+    )
+    WHERE sigindicador = 'DEC' AND anoindice = '2005' AND trim(sigagente) = 'CEMIG-D'
+    GROUP BY 1 ORDER BY 1::INT
 """).show()
 ```
 

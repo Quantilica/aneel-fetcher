@@ -59,7 +59,7 @@ Valores das componentes das tarifas homologadas das distribuidoras (TUSD, TE e e
 
 ## Conteúdo
 
-- Os CSV anuais somam 5,4 GB declarados no CKAN (de 200 MB a 878 MB cada). O arquivo de 2026, na amostra de 9/12/2026, tem 1.585.716 linhas no Parquet gêmeo.
+- Os CSV anuais somam 5,4 GB declarados no CKAN (de 200 MB a 878 MB cada). O arquivo de 2013, convertido por inteiro em 9/12/2026 (fetcher 0.1.0), tem 733.654 linhas, 41 componentes tarifárias e vigências de 2013-02-03 a 2015-02-03; o de 2026 tem 1.585.716 linhas (conforme o Parquet gêmeo declarado no CKAN). Os demais anos não foram convertidos nesta revisão.
 - O esquema tem 17 colunas. A sondagem de 29/10/2026 registrou o mesmo esquema em todos os anos; nesta revisão só o cabeçalho de 2026 foi conferido. Os arquivos de 2012 a 2024 têm a mesma data de modificação no CKAN (21/11/2026, regeração em lote).
 
 ## Variáveis
@@ -94,13 +94,13 @@ O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separado
 
 ## Cuidados de uso
 
-- **Separador decimal misto.** Uns arquivos usam vírgula e outros ponto em `vlrcomponentetarifario`; detecte por coluna antes de converter.
+- **Separador decimal misto.** O arquivo de 2013 usa só vírgula (e inteiros sem separador); a sondagem da fonte registrou arquivos com ponto. Detecte o separador por arquivo antes de converter.
 - **O ano da partição é o do arquivo**, não o ano de vigência: uma tarifa vigente de 2025 a 2026 aparece no arquivo em que a ANEEL a publicou.
 - **Valores repetidos** de uma resolução entre arquivos de anos vizinhos são possíveis; confira antes de somar.
 
 ## Exemplos
 
-Valor médio da TUSD por classe em 2024 (cuidado com o separador decimal).
+Valor médio da TUSD por classe em 2013 (cuidado com o separador decimal).
 
 ```python
 import duckdb
@@ -108,7 +108,7 @@ import duckdb
 duckdb.sql("""
     SELECT dscclasseconsumidor AS classe, round(avg(replace(vlrcomponentetarifario, ',', '.')::DOUBLE), 2) AS media
     FROM read_parquet('lake/aneel/componentes-tarifarias/**/*.parquet', hive_partitioning = true)
-    WHERE ano = 2024 AND dsccomponentetarifario LIKE 'TUSD%'
+    WHERE ano = 2013 AND dsccomponentetarifario LIKE 'TUSD%'
     GROUP BY 1 ORDER BY 2 DESC
 """).show()
 ```

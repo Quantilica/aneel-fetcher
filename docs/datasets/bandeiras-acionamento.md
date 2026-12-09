@@ -59,7 +59,7 @@ Bandeira tarifária acionada em cada mês desde 2015, com o adicional correspond
 
 ## Conteúdo
 
-- Uma linha por mês de competência, a partir de 2015-01 (amostra de 9/12/2026). Tabela pequena (6,5 KB).
+- Uma linha por mês de competência. Convertida por inteiro em 9/12/2026 (fetcher 0.1.0): 143 linhas, de 2015-01 a 2026-11, com cinco bandeiras (Verde, Amarela, Vermelha P1, Vermelha P2 e Escassez Hídrica).
 
 ## Variáveis
 
@@ -69,7 +69,7 @@ O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separado
 |---|---|---|---|---|---|
 | `datgeracaoconjuntodados` | `DatGeracaoConjuntoDados` | texto | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | todo |
 | `datcompetencia` | `DatCompetencia` | texto | Mês de competência (primeiro dia do mês, AAAA-MM-DD). | — | todo |
-| `nombandeiraacionada` | `NomBandeiraAcionada` | texto | Bandeira acionada (por exemplo, Verde, Amarela, Vermelha P1, Vermelha P2). | — | todo |
+| `nombandeiraacionada` | `NomBandeiraAcionada` | texto | Bandeira acionada: Verde, Amarela, Vermelha P1, Vermelha P2 ou Escassez Hídrica. | — | todo |
 | `vlradicionalbandeira` | `VlrAdicionalBandeira` | texto | Adicional da bandeira, com vírgula decimal (R$/MWh; a coluna equivalente de `bandeiras-adicional` traz a unidade no próprio nome). | — | todo |
 
 ## No lake

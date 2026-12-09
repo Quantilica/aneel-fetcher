@@ -59,8 +59,7 @@ Limites regulatórios anuais de DEC e FEC de cada conjunto de unidades consumido
 
 ## Conteúdo
 
-- Uma tabela única e sem histórico próprio: a ANEEL a sobrescreve a cada geração. A amostra de 9/12/2026 começa em 1990 e traz linhas repetidas (o mesmo limite aparece duas vezes para um conjunto).
-- Não foi conferida a carga inteira nesta revisão.
+- Uma tabela única e sem histórico próprio: a ANEEL a sobrescreve a cada geração. Convertida por inteiro em 9/12/2026 (fetcher 0.1.0): 428.210 linhas, `anolimitequalidade` de 1990 a 2032 (há limites de anos futuros), indicadores DEC e FEC.
 
 ## Variáveis
 
@@ -73,7 +72,7 @@ O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separado
 | `numcnpj` | `NumCNPJ` | texto | CNPJ da distribuidora (14 dígitos, com zero à esquerda). | — | todo |
 | `ideconjundconsumidoras` | `IdeConjUndConsumidoras` | texto | Identificador do conjunto de unidades consumidoras. | — | todo |
 | `dscconjundconsumidoras` | `DscConjUndConsumidoras` | texto | Nome do conjunto de unidades consumidoras. | — | todo |
-| `sigindicador` | `SigIndicador` | texto | Sigla do indicador (DEC ou FEC nas amostras). | — | todo |
+| `sigindicador` | `SigIndicador` | texto | Sigla do indicador (DEC ou FEC). | — | todo |
 | `anolimitequalidade` | `AnoLimiteQualidade` | texto | Ano a que o limite se aplica. | — | todo |
 | `vlrlimite` | `VlrLimite` | texto | Valor do limite, com vírgula decimal. | — | todo |
 
@@ -85,7 +84,8 @@ O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separado
 
 ## Cuidados de uso
 
-- **Linhas repetidas na fonte**: confira duplicatas antes de contar conjuntos.
+- **Linhas repetidas na fonte**: 428.210 linhas se reduzem a 263.401 distintas (descontada a data de geração), cerca de 38% de repetições exatas (conversão de 9/12/2026). Deduplique antes de contar conjuntos.
+- **Anos futuros**: `anolimitequalidade` vai até 2032; filtre pelo ano de interesse.
 - **`sigagente` com espaços à direita**: use `trim`.
 - **Vírgula decimal** em `vlrlimite`.
 
@@ -97,10 +97,10 @@ Limite de DEC dos conjuntos de uma distribuidora, no ano mais recente.
 import duckdb
 
 duckdb.sql("""
-    SELECT trim(sigagente) AS agente, dscconjundconsumidoras AS conjunto, anolimitequalidade AS ano, vlrlimite
+    SELECT DISTINCT trim(sigagente) AS agente, dscconjundconsumidoras AS conjunto, anolimitequalidade AS ano, vlrlimite
     FROM read_parquet('lake/aneel/continuidade-limite/*.parquet')
-    WHERE sigindicador = 'DEC'
-    ORDER BY ano DESC LIMIT 10
+    WHERE sigindicador = 'DEC' AND anolimitequalidade = '2024'
+    ORDER BY 1, 2 LIMIT 10
 """).show()
 ```
 

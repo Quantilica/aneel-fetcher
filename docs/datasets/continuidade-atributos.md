@@ -8,7 +8,7 @@ dataset:
   pagina_oficial: https://dadosabertos.aneel.gov.br/dataset/indicadores-coletivos-de-continuidade-dec-e-fec
   licenca: "Open Data Commons Open Database License (ODbL), conforme o CKAN da ANEEL: https://dadosabertos.aneel.gov.br"
   periodicidade: "diária (arquivo regerado todo dia)"
-  cobertura: {inicio: "2008", fim: em-curso}
+  cobertura: {inicio: "2008", fim: "2014"}
   unidade: "o valor de um atributo de um conjunto, em um período"
   granularidade: {espacial: "conjunto de unidades consumidoras de uma distribuidora", temporal: "anual ou mensal (ano e período)"}
   formato_bruto: "um CSV único; separador ';', UTF-8, texto entre aspas, fim de linha CRLF, substituído a cada geração"
@@ -36,7 +36,7 @@ Atributos anuais dos conjuntos de unidades consumidoras (por exemplo, área e ex
 | Página oficial | https://dadosabertos.aneel.gov.br/dataset/indicadores-coletivos-de-continuidade-dec-e-fec |
 | Licença | Open Data Commons Open Database License (ODbL), conforme o CKAN da ANEEL: https://dadosabertos.aneel.gov.br |
 | Periodicidade | diária (arquivo regerado todo dia) |
-| Cobertura | 2008 a em-curso |
+| Cobertura | 2008 a 2014 |
 | Unidade (uma linha) | o valor de um atributo de um conjunto, em um período |
 | Granularidade | espacial: conjunto de unidades consumidoras de uma distribuidora; temporal: anual ou mensal (ano e período) |
 | Formato bruto | um CSV único; separador ';', UTF-8, texto entre aspas, fim de linha CRLF, substituído a cada geração |
@@ -57,8 +57,8 @@ Atributos anuais dos conjuntos de unidades consumidoras (por exemplo, área e ex
 
 ## Conteúdo
 
-- Mesmo esquema de 9 colunas dos indicadores de continuidade, com `sigindicador` de atributo (a amostra tem `ERP`). A amostra de 9/12/2026 começa em 2008.
-- O significado de cada sigla de atributo está no dicionário oficial; o fetcher não o baixa. A carga inteira não foi conferida nesta revisão.
+- Mesmo esquema de 9 colunas dos indicadores de continuidade, com `sigindicador` de atributo. Convertida por inteiro em 9/12/2026 (fetcher 0.1.0): 788.456 linhas, `anoindice` de 2008 a 2014, 22 siglas de atributo, sem linhas repetidas.
+- O significado de cada sigla está no dicionário oficial; o fetcher não o baixa.
 
 ## Variáveis
 
@@ -71,7 +71,7 @@ O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separado
 | `numcnpj` | `NumCNPJ` | texto | CNPJ da distribuidora (14 dígitos, com zero à esquerda). | — | todo |
 | `ideconjundconsumidoras` | `IdeConjUndConsumidoras` | texto | Identificador do conjunto de unidades consumidoras. | — | todo |
 | `dscconjundconsumidoras` | `DscConjUndConsumidoras` | texto | Nome do conjunto de unidades consumidoras. | — | todo |
-| `sigindicador` | `SigIndicador` | texto | Sigla do atributo. Na amostra, ERP. | — | todo |
+| `sigindicador` | `SigIndicador` | texto | Sigla do atributo. A carga traz 22 siglas (por exemplo, `ERP`, `AREA`, `CMM`, `NUCTRU`, `PNIT`, `TSC`); o significado está no dicionário oficial. | — | todo |
 | `anoindice` | `AnoIndice` | texto | Ano de referência. | — | todo |
 | `numperiodoindice` | `NumPeriodoIndice` | texto | Período dentro do ano. | — | todo |
 | `vlrindiceenviado` | `VlrIndiceEnviado` | texto | Valor do atributo enviado pela distribuidora, com vírgula decimal. | — | todo |

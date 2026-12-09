@@ -6,6 +6,8 @@ import dataclasses
 import datetime as dt
 import json
 import logging
+import re
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -37,7 +39,30 @@ def _out(text: str) -> None:
     console.print(text, markup=False, highlight=False, emoji=False, soft_wrap=True)
 
 
-resolve_groups = make_resolve_groups(GROUPS, GROUP_ALIASES)
+_resolve_known = make_resolve_groups(GROUPS, GROUP_ALIASES)
+_DATASET_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+
+
+def resolve_groups(keys: Iterable[str] | None = None) -> list[str]:
+    """Grupos do ``sync``/``check``: os conhecidos, os apelidos e qualquer dataset.
+
+    Os conjuntos do CKAN fora do padrão (beneficiários da CDE, MMGD, SAMP...) não
+    têm apelido fixo, porque a lista vem do portal a cada execução. Um nome em
+    kebab-case que não é grupo nem apelido vale como id de dataset (o nome do
+    conjunto no CKAN): sem arquivo baixável, o ``sync`` acusa catálogo vazio.
+    """
+    if keys is None:
+        return _resolve_known(None)
+    resolved: list[str] = []
+    for key in keys:
+        try:
+            found = _resolve_known([key])
+        except ValueError:
+            if not _DATASET_ID.fullmatch(key):
+                raise
+            found = [key]
+        resolved.extend(g for g in found if g not in resolved)
+    return resolved
 
 
 def ckan_modified(entry: dict[str, Any]) -> dt.datetime | None:
@@ -89,6 +114,7 @@ class AneelApp(FetcherApp):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._dead: dict[str, str] = {}
+        self.resolve_groups = resolve_groups
 
     def download_datasets(
         self,
@@ -220,7 +246,7 @@ def list_command(
         size = f"{row['size'] / 1e6:9.1f}MB" if row["size"] else f"{'':>11}"
         mark = "baixa" if row["downloadable"] else row["reason"]
         _out(
-            f"{row['tier']:<6} {mark:<12} {row['format']:<8} {size} "
+            f"{row['tier']:<8} {mark:<12} {row['format']:<8} {size} "
             f"{(row['dataset'] or '-'):<48} {row['name']}"
         )
     packages = {r["package"] for r in rows}

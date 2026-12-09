@@ -59,7 +59,7 @@ Valor do adicional de cada bandeira tarifária por resolução homologatória, e
 
 ## Conteúdo
 
-- Tabela de referência com poucas dezenas de linhas, a partir de 2015-03 (amostra de 9/12/2026, 2 KB).
+- Tabela de referência. Convertida por inteiro em 9/12/2026 (fetcher 0.1.0): 27 linhas, vigências de 2015-03-02 a 2024-04-01, para as bandeiras Amarela, Vermelha P1, Vermelha P2 e Escassez Hídrica (a Verde não tem adicional).
 
 ## Variáveis
 

@@ -21,7 +21,7 @@ pytest.importorskip("quantilica.analytics.lake")
 
 from quantilica.analytics.lake import check_dataset  # noqa: E402
 
-from aneel_fetcher.lake import SPECS, converter  # noqa: E402
+from aneel_fetcher.lake import PARTITION_TYPES, SPECS, converter  # noqa: E402
 
 RAW = Path(__file__).parent / "fixtures" / "raw"
 
@@ -332,3 +332,10 @@ def test_so_o_vigente_alimenta_o_lake(tmp_path: Path) -> None:
     assert (result.converted, result.errors) == (1, [])
     files = list((lake / "aneel" / "componentes-tarifarias").rglob("*.parquet"))
     assert [f.name for f in files] == ["componentes-tarifarias_2026.parquet"]
+
+
+def test_tipos_das_particoes_seguem_o_vocabulario_canonico() -> None:
+    assert PARTITION_TYPES["componentes-tarifarias"] == {"ano": "int"}
+    assert PARTITION_TYPES["interrupcoes-v2"] == {"ano": "int"}
+    assert PARTITION_TYPES["continuidade"] == {"decada": "varchar"}
+    assert PARTITION_TYPES["siga-empreendimentos"] == {}
