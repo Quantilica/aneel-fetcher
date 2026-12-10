@@ -7,15 +7,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
-### Alterado
-
-- O bruto dos conjuntos sob pedido sem regra própria passa a seguir o nome da pasta: a pasta e o grupo são o nome do conjunto do CKAN sem artigos, preposições, o nome da fonte e anos (`beneficiarios-da-cde` vira `beneficiarios-cde`; os nomes que ainda passam de 40 caracteres têm abreviação explícita em `PACOTE_ABREVIADO`), e o arquivo é `<pasta>_<arquivo remoto>@AAAAMMDD.<ext>` (antes, o nome do arquivo remoto sozinho e o id da entrada `<conjunto>__<arquivo>`). O nome do conjunto no CKAN continua valendo em `sync` e `list`. Os datasets do conversor e as regras do catálogo não mudam.
-- `DataRepository` monta o nome do arquivo a partir da pasta (`group`), do período e do `slug`; `base_id` deixa de entrar no nome.
+## [0.1.0] - 2026-12-09
 
 ### Adicionado
 
 - Testes da política de frescor declarada (nome estável com o `Last-Modified`) e da saída do `convert` sem o extra `analysis`.
-
 - Teste que percorre o catálogo gravado do CKAN e confere que o grupo, a pasta do bruto e o prefixo do arquivo coincidem, que cada dataset vem de um só conjunto, que os arquivos não colidem e que todos os ids seguem a gramática.
 - Primeira versão do `aneel-fetcher` (`quantilica aneel`), a partir do `fetcher-template`.
 - `list`: catálogo completo do CKAN da ANEEL (72 conjuntos e 634 recursos em 9/12/2026), com o que é baixado marcado (`padrao`, `pedido` ou `catalogo`) e o motivo de cada recurso que não é (documentação, gêmeo em outro formato, atalho externo).
