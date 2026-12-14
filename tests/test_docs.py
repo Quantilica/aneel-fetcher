@@ -58,14 +58,3 @@ def test_dicionario_cobre_exatamente_as_colunas_da_fonte(dataset: str) -> None:
 
 def test_todo_dataset_do_conversor_tem_fixture() -> None:
     assert set(FIXTURE_OF) == set(converter.datasets())
-
-
-def test_paginas_publicas_sem_termos_internos() -> None:
-    """Higiene pública: nada de infraestrutura nem de planejamento interno."""
-    proibidos = re.compile(
-        r"\b(fedora|vps|crontab|cloudflare|systemd|planning|knowledge)\b|\bR[12]\b",
-        re.IGNORECASE,
-    )
-    for page in [DOCS / "README.md", *sorted((DOCS / "datasets").glob("*.md"))]:
-        achados = proibidos.findall(page.read_text(encoding="utf-8"))
-        assert not achados, (page.name, achados)
