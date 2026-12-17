@@ -1,0 +1,111 @@
+{
+  "fonte": "aneel",
+  "dataset": "tarifas-distribuidoras",
+  "gerado_em": "2026-12-17T11:04:59+00:00",
+  "particoes": [],
+  "colunas": [
+    {
+      "nome": "data_geracao_arquivo",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "descricao_resolucao_homologatoria",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "sigla_agente",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "cnpj",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "data_inicio_vigencia",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "data_fim_vigencia",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "descricao_base_tarifaria",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "codigo_subgrupo_tarifario",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_modalidade_tarifaria",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_classe_consumidor",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_subclasse_consumidor",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_detalhe_consumidor",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_posto_tarifario",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_unidade",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "sigla_agente_acessante",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "tarifa_tusd",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "tarifa_te",
+      "tipos": [
+        "string"
+      ]
+    }
+  ],
+  "arquivos": 1
+}

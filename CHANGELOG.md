@@ -7,6 +7,19 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Contrato de colunas por dataset** (`src/aneel_fetcher/contratos/<dataset_id>.columns.toml`, empacotado com o fetcher e lido por `aneel_fetcher.lake.contrato()`): nomes descritivos, nome na fonte, tipo, formato, descrição e unidade de cada coluna dos 11 datasets. A tabela Variáveis das páginas em `docs/datasets/` passa a derivar dele, e cada dataset ganha o esquema de referência (`<dataset_id>.schema.json`).
+
+### Alterado
+
+- **BREAKING (para quem lê o lake): o Parquet passa a ser tipado e os nomes das colunas mudam** (`contract_version` 2, `quantilica.schema_version` 2). Datas viram `date`, instantes viram `timestamp` (sem fuso), contagens viram `int32`, valores em reais da Conta Bandeira e o adicional das bandeiras viram `decimal`, `Sim`/`Não` vira lógico; CNPJ, códigos e textos continuam `string`. Exemplos de nomes: `datgeracaoconjuntodados` → `data_geracao_arquivo`, `sigagente` → `sigla_agente`, `numcnpj`, `numcnpjdistribuidora` e `numcpfcnpj` → `cnpj`, `datcompetencia` → `competencia`, `vlrreceitafaturada` → `valor_receita_faturada`, `dscreh` → `descricao_resolucao_homologatoria`, `codinterrupcao` e `numordeminterrupcao` → `codigo_interrupcao`. `numano` (interrupções v1) e `anocompetencia` (v2), que repetem a partição `ano`, deixam de ser gravados. Um lake gerado por versões anteriores precisa ser reconstruído (`convert --force` não basta: misturaria colunas antigas e novas).
+- Os números que a ANEEL publica sem parte inteira (`,00`, `,64`) ou em notação científica com vírgula (`2,9999999999999999E-2`) continuam texto, porque o conversor ainda não os lê: `adicional_bandeira`, `indice_enviado` (continuidade e atributos), `limite_indicador`, `componente_tarifario_valor`, `tarifa_tusd`, `tarifa_te`, `potencia_outorgada_kw`, `garantia_fisica_kw` e as coordenadas do SIGA. Passam a decimal quando o conversor os ler.
+- Uma coluna do CSV que o contrato não declara faz a conversão do arquivo falhar; antes ela era gravada como texto. É o que mantém a era errada fora da pasta (`interrupcoes-v1` e `interrupcoes-v2`).
+- O extra `analysis` passa a depender de um `quantilica-analytics` (e de um `quantilica-core`) com contrato de colunas tipado (`DataContract.from_toml`, `DatasetSpec(contract=)`, `SCHEMA_VERSION`); os pisos de versão são fixados na release.
+- O descritor do dataset (`_dataset.json`) passa a registrar `schema_version` 2 (o conversor por especificação do `quantilica-analytics` ainda não o preenche, então o fetcher o carimba depois de converter).
+- Os testes de fidelidade e de documentação passam a comparar com o contrato, em vez dos nomes normalizados do cabeçalho.
+
 ## [0.1.0] - 2026-12-09
 
 ### Adicionado

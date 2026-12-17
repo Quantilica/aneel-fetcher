@@ -69,4 +69,5 @@ descricao = "Período dentro do ano (de 1 a 4 nesta tabela)."
 nome = "indice_enviado"
 nome_na_fonte = ["VlrIndiceEnviado"]
 tipo = "string"
+unidade = "conforme sigla_indicador"
 descricao = "Valor do atributo enviado pela distribuidora, como texto com vírgula decimal; parte dos valores vem sem a parte inteira (,00)."

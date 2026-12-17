@@ -1,0 +1,165 @@
+{
+  "fonte": "aneel",
+  "dataset": "bandeiras-conta-bandeira",
+  "gerado_em": "2026-12-17T11:04:59+00:00",
+  "particoes": [],
+  "colunas": [
+    {
+      "nome": "sigla_agente",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "data_geracao_arquivo",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "cnpj",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "competencia",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "valor_receita_faturada",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_repasse_conta_bandeira",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_resultado_mcp",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_cceard",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_risco_hidrologico_ccgf_repactuadas",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_risco_hidrologico_itaipu",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_risco_hidrologico_repactuadas",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_risco_hidrologico_ccgf",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_previsao_risco_hidrologico",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_premio_risco",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_ess_eer",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_ressarcimento_coner",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_cva_energia_mes_anterior",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_ess_eer_mes_anterior",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_exposicao_involuntaria_mes_anterior",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_cva_energia_receita_alocada",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_cva_ess_eer_receita_alocada",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_exposicao_involuntaria_receita_alocada",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_cva_energia_apos_repasse",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_cva_ess_eer_apos_repasse",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_exposicao_involuntaria_apos_repasse",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    },
+    {
+      "nome": "valor_ajuste_repasse",
+      "tipos": [
+        "decimal128(18, 4)"
+      ]
+    }
+  ],
+  "arquivos": 1
+}

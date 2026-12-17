@@ -90,6 +90,7 @@ descricao = "Data de entrada em operação do empreendimento; a fonte usa 1900-0
 nome = "potencia_outorgada_kw"
 nome_na_fonte = ["MdaPotenciaOutorgadaKw"]
 tipo = "string"
+unidade = "kW"
 descricao = "Potência outorgada, em kW, como texto com vírgula decimal (poucas linhas vêm sem a parte inteira)."
 
 [[coluna]]
@@ -106,6 +107,7 @@ descricao = "Potência fiscalizada, em kW; a fonte publica valores inteiros."
 nome = "garantia_fisica_kw"
 nome_na_fonte = ["MdaGarantiaFisicaKw"]
 tipo = "string"
+unidade = "kW"
 descricao = "Garantia física, em kW, como texto com vírgula decimal; a maior parte das linhas vem como ,00 (sem parte inteira)."
 
 [[coluna]]
@@ -122,6 +124,7 @@ descricao = "Verdadeiro quando a geração é qualificada (Sim na fonte) e falso
 nome = "coordenada_norte"
 nome_na_fonte = ["NumCoordNEmpreendimento"]
 tipo = "string"
+unidade = "graus"
 descricao = "Coordenada norte (latitude) do empreendimento, em graus decimais, como texto com vírgula decimal."
 
 # Fica texto: o conversor ainda não lê decimal sem parte inteira (,00000000), que a fonte publica em
@@ -130,6 +133,7 @@ descricao = "Coordenada norte (latitude) do empreendimento, em graus decimais, c
 nome = "coordenada_leste"
 nome_na_fonte = ["NumCoordEEmpreendimento"]
 tipo = "string"
+unidade = "graus"
 descricao = "Coordenada leste (longitude) do empreendimento, em graus decimais, como texto com vírgula decimal."
 
 [[coluna]]

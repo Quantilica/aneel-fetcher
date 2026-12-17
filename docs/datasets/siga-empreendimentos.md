@@ -14,13 +14,15 @@ dataset:
   formato_bruto: "um CSV único (`siga-empreendimentos-geracao-diario.csv`), 7,8 MB; separador ';', UTF-8, fim de linha CRLF, substituído todo dia"
   lake: {estado: so-bruto, particoes: [], chave: [], colunas: 23}
   unidades_de_medida:
-    mdapotenciaoutorgadakw: "kW"
-    mdapotenciafiscalizadakw: "kW"
-    mdagarantiafisicakw: "kW"
+    potencia_outorgada_kw: "kW"
+    potencia_fiscalizada_kw: "kW"
+    garantia_fisica_kw: "kW"
+    coordenada_norte: "graus"
+    coordenada_leste: "graus"
   dados_pessoais:
-    - {coluna: dscproprieregimepariticipacao, categoria: "nome de titular (pode ser pessoa física)"}
+    - {coluna: descricao_proprietario_regime_participacao, categoria: "nome de titular (pode ser pessoa física)"}
   eras: []
-  revisado_em: 2026-12-09
+  revisado_em: 2026-12-17
   versao_fetcher: 0.1.0
 ---
 
@@ -49,10 +51,10 @@ Retrato diário dos empreendimentos de geração de energia elétrica outorgados
 | Partições | — |
 | Chave | — |
 | Colunas | 23 |
-| Unidades de medida | `mdapotenciaoutorgadakw`: kW; `mdapotenciafiscalizadakw`: kW; `mdagarantiafisicakw`: kW |
-| Dados pessoais | `dscproprieregimepariticipacao` (nome de titular (pode ser pessoa física)) |
+| Unidades de medida | `potencia_outorgada_kw`: kW; `potencia_fiscalizada_kw`: kW; `garantia_fisica_kw`: kW; `coordenada_norte`: graus; `coordenada_leste`: graus |
+| Dados pessoais | `descricao_proprietario_regime_participacao` (nome de titular (pode ser pessoa física)) |
 | Eras | nenhuma |
-| Revisado em | 2026-12-09 |
+| Revisado em | 2026-12-17 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -62,52 +64,56 @@ Retrato diário dos empreendimentos de geração de energia elétrica outorgados
 
 ## Conteúdo
 
-- Retrato do dia, sem histórico: cada versão do bruto é um retrato. Convertido por inteiro em 9/12/2026 (fetcher 0.1.0): 24.767 linhas e 24.763 `codceg` distintos, em três fases (`Operação`, `Construção` e `Construção não iniciada`). Esquema de 23 colunas.
-- `datentradaoperacao` vai de `1900-01-03` (valor que parece ser um marcador, não uma data real) a 2026-11-27.
+- Retrato do dia, sem histórico: cada versão do bruto é um retrato. Convertido por inteiro em 9/12/2026 (fetcher 0.1.0): 24.767 linhas e 24.763 `codigo_ceg` distintos, em três fases (`Operação`, `Construção` e `Construção não iniciada`). Esquema de 23 colunas.
+- `data_entrada_operacao` vai de `1900-01-03` (valor que parece ser um marcador, não uma data real) a 2026-11-27.
 
 ## Variáveis
 
-O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); a coluna "Na fonte" mostra o nome do CSV da ANEEL. Todas as colunas são gravadas como texto, como a fonte as publica. As descrições seguem o nome da coluna e os valores observados nas amostras de 9/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
+Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gravado no Parquet e "Na fonte" o nome no CSV da ANEEL. As descrições seguem o nome da coluna e os valores observados nas amostras de 17/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `datgeracaoconjuntodados` | `DatGeracaoConjuntoDados` | texto | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | todo |
-| `nomempreendimento` | `NomEmpreendimento` | texto | Nome do empreendimento. | — | todo |
-| `idenucleoceg` | `IdeNucleoCEG` | texto | Identificador do núcleo do CEG (código do empreendimento). | — | todo |
-| `codceg` | `CodCEG` | texto | Código Único de Empreendimentos de Geração (CEG). | — | todo |
-| `sigufprincipal` | `SigUFPrincipal` | texto | UF principal do empreendimento. | — | todo |
-| `sigtipogeracao` | `SigTipoGeracao` | texto | Tipo de geração (por exemplo, PCH, UHE, UTE, EOL, UFV). | — | todo |
-| `dscfaseusina` | `DscFaseUsina` | texto | Fase da usina (por exemplo, Operação, Construção). | — | todo |
-| `dscorigemcombustivel` | `DscOrigemCombustivel` | texto | Origem do combustível (por exemplo, Hídrica). | — | todo |
-| `dscfontecombustivel` | `DscFonteCombustivel` | texto | Fonte do combustível. | — | todo |
-| `dsctipooutorga` | `DscTipoOutorga` | texto | Tipo de outorga (por exemplo, Autorização, Concessão). | — | todo |
-| `nomfontecombustivel` | `NomFonteCombustivel` | texto | Nome da fonte de combustível. | — | todo |
-| `datentradaoperacao` | `DatEntradaOperacao` | texto | Data de entrada em operação (AAAA-MM-DD). | — | todo |
-| `mdapotenciaoutorgadakw` | `MdaPotenciaOutorgadaKw` | texto | Potência outorgada, em kW, com vírgula decimal. | — | todo |
-| `mdapotenciafiscalizadakw` | `MdaPotenciaFiscalizadaKw` | texto | Potência fiscalizada, em kW. | — | todo |
-| `mdagarantiafisicakw` | `MdaGarantiaFisicaKw` | texto | Garantia física, em kW (pode vir como `,00`). | — | todo |
-| `idcgeracaoqualificada` | `IdcGeracaoQualificada` | texto | Indica geração qualificada (Sim ou Não). | — | todo |
-| `numcoordnempreendimento` | `NumCoordNEmpreendimento` | texto | Coordenada norte (latitude) do empreendimento, com vírgula decimal. | — | todo |
-| `numcoordeempreendimento` | `NumCoordEEmpreendimento` | texto | Coordenada leste (longitude) do empreendimento, com vírgula decimal. | — | todo |
-| `datiniciovigencia` | `DatInicioVigencia` | texto | Início da vigência da outorga (AAAA-MM-DD). | — | todo |
-| `datfimvigencia` | `DatFimVigencia` | texto | Fim da vigência da outorga (AAAA-MM-DD). | — | todo |
-| `dscpropriregimepariticipacao` | `DscPropriRegimePariticipacao` | texto | Titular(es) e regime de participação, em texto livre (por exemplo, `100% para <razão social> (APE)`). | — | todo |
-| `dscsubbacia` | `DscSubBacia` | texto | Sub-bacia hidrográfica, com o código à frente e espaço no início do texto. | — | todo |
-| `dscmuninicpios` | `DscMuninicpios` | texto | Municípios do empreendimento, em texto livre (o nome da coluna tem erro de grafia na fonte). | — | todo |
+| `data_geracao_arquivo` | `DatGeracaoConjuntoDados` | data | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | — |
+| `nome_empreendimento` | `NomEmpreendimento` | texto | Nome do empreendimento de geração. | — | — |
+| `codigo_nucleo_ceg` | `IdeNucleoCEG` | texto | Identificador do núcleo do CEG (seis dígitos, com zeros à esquerda). | — | — |
+| `codigo_ceg` | `CodCEG` | texto | Código Único de Empreendimentos de Geração (CEG), por exemplo PCH.PH.MG.000008-6.1; alguns códigos se repetem. | — | — |
+| `sigla_uf` | `SigUFPrincipal` | texto | Sigla da unidade da federação principal do empreendimento. | — | — |
+| `sigla_tipo_geracao` | `SigTipoGeracao` | texto | Tipo de geração (CGH, EOL, PCH, UFV, UHE, UTE, UTN). | — | — |
+| `descricao_fase_usina` | `DscFaseUsina` | texto | Fase da usina: Operação, Construção ou Construção não iniciada. | — | — |
+| `descricao_origem_combustivel` | `DscOrigemCombustivel` | texto | Origem do combustível (por exemplo Hídrica, Solar, Eólica, Fóssil). | — | — |
+| `descricao_fonte_combustivel` | `DscFonteCombustivel` | texto | Fonte do combustível (por exemplo Potencial hidráulico, Radiação solar). | — | — |
+| `descricao_tipo_outorga` | `DscTipoOutorga` | texto | Tipo de outorga: Autorização, Concessão ou Registro. | — | — |
+| `nome_fonte_combustivel` | `NomFonteCombustivel` | texto | Nome da fonte de combustível. | — | — |
+| `data_entrada_operacao` | `DatEntradaOperacao` | data | Data de entrada em operação do empreendimento; a fonte usa 1900-01-03 como valor sem data real em parte das linhas. | — | — |
+| `potencia_outorgada_kw` | `MdaPotenciaOutorgadaKw` | texto | Potência outorgada, em kW, como texto com vírgula decimal (poucas linhas vêm sem a parte inteira). | kW | — |
+| `potencia_fiscalizada_kw` | `MdaPotenciaFiscalizadaKw` | número | Potência fiscalizada, em kW; a fonte publica valores inteiros. | kW | — |
+| `garantia_fisica_kw` | `MdaGarantiaFisicaKw` | texto | Garantia física, em kW, como texto com vírgula decimal; a maior parte das linhas vem como ,00 (sem parte inteira). | kW | — |
+| `e_geracao_qualificada` | `IdcGeracaoQualificada` | lógico | Verdadeiro quando a geração é qualificada (Sim na fonte) e falso quando não é (Não); vazio na maior parte das linhas. | — | — |
+| `coordenada_norte` | `NumCoordNEmpreendimento` | texto | Coordenada norte (latitude) do empreendimento, em graus decimais, como texto com vírgula decimal. | graus | — |
+| `coordenada_leste` | `NumCoordEEmpreendimento` | texto | Coordenada leste (longitude) do empreendimento, em graus decimais, como texto com vírgula decimal. | graus | — |
+| `data_inicio_vigencia_outorga` | `DatInicioVigencia` | data | Início da vigência da outorga; vazio na maior parte das linhas. | — | — |
+| `data_fim_vigencia_outorga` | `DatFimVigencia` | data | Fim da vigência da outorga; vazio na maior parte das linhas. | — | — |
+| `descricao_proprietario_regime_participacao` | `DscPropriRegimePariticipacao` | texto | Titular(es) e regime de participação, em texto livre (por exemplo, 100% para <razão social> (APE)); pode citar pessoa física. | — | — |
+| `descricao_sub_bacia` | `DscSubBacia` | texto | Sub-bacia hidrográfica, com o código à frente e um espaço no início do texto; vazia na maior parte das linhas. | — | — |
+| `descricao_municipios` | `DscMuninicpios` | texto | Municípios do empreendimento, em texto livre (o nome da coluna tem erro de grafia na fonte). | — | — |
 
 ## No lake
 
 - Dataset `aneel/siga-empreendimentos`, sem partição; o lake guarda o retrato vigente (os anteriores ficam no bruto).
-- Colunas como texto, nomes normalizados; os nomes com erro de grafia da fonte (`DscMuninicpios`, `DscPropriRegimePariticipacao`) são mantidos.
-- Estado: ainda não há carga completa deste dataset no lake; a página foi conferida contra o cabeçalho e linhas reais da fonte (9/12/2026). O esquema de referência (`<dataset>.schema.json`) e o estado `convertido` entram depois da primeira conversão completa.
+- O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/siga-empreendimentos.columns.toml`), com nomes descritivos em português; os nomes com erro de grafia da fonte (`DscMuninicpios`, `DscPropriRegimePariticipacao`) ficam só no `nome_na_fonte`.
+- Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `data_entrada_operacao`, `data_inicio_vigencia_outorga`, `data_fim_vigencia_outorga`; medidas (`float64`): `potencia_fiscalizada_kw`; indicadores lógicos (`bool`): `e_geracao_qualificada`.
+- As demais colunas (códigos, siglas, descrições e os números que o conversor ainda não lê: `potencia_outorgada_kw`, `garantia_fisica_kw` e as coordenadas) são `string`; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
+- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`siga-empreendimentos.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
 
 ## Cuidados de uso
 
 - **Retrato do dia**: para série histórica, junte os retratos do bruto pelo carimbo `@AAAAMMDD`.
-- **Números como texto** com vírgula decimal e valores como `,00`.
-- **Titular em texto livre** (`dscproprieregimepariticipacao`): pode citar pessoa física; o fetcher espelha o texto sem tratamento.
-- **Alguns `codceg` se repetem** (24.767 linhas para 24.763 códigos distintos); não conte linhas como usinas sem deduplicar por `codceg`.
-- **`datentradaoperacao` com `1900-01-03`**: trate como valor ausente.
+- **Números que ficam texto.** `potencia_outorgada_kw`, `garantia_fisica_kw`, `coordenada_norte` e `coordenada_leste` são `string` com vírgula decimal, porque a fonte publica valores sem parte inteira (`,00`; a garantia física vem assim na maior parte das linhas) e o conversor ainda não os lê. `potencia_fiscalizada_kw` é `float64` (a fonte publica inteiros). Converta o texto com `replace(coluna, ',', '.')::DOUBLE`.
+- **Titular em texto livre** (`descricao_proprietario_regime_participacao`): pode citar pessoa física; o fetcher espelha o texto sem tratamento.
+- **Alguns `codigo_ceg` se repetem** (24.767 linhas para 24.763 códigos distintos); não conte linhas como usinas sem deduplicar por `codigo_ceg`.
+- **`data_entrada_operacao` com `1900-01-03`**: trate como valor ausente.
+- **Tipos e falhas.** O Parquet é tipado (veja a tabela Variáveis). Um valor fora do formato do contrato derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem fica no rodapé do Parquet (`quantilica.cast_nulls`).
+- Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (o retrato de 2026-12-17 por inteiro (24.767 linhas)): nenhum valor falhou no cast.
 
 ## Exemplos
 
@@ -117,9 +123,9 @@ Potência outorgada em operação por tipo de geração (em MW).
 import duckdb
 
 duckdb.sql("""
-    SELECT sigtipogeracao AS tipo, round(sum(replace(mdapotenciaoutorgadakw, ',', '.')::DOUBLE) / 1000, 0) AS mw
+    SELECT sigla_tipo_geracao AS tipo, round(sum(replace(potencia_outorgada_kw, ',', '.')::DOUBLE) / 1000, 0) AS mw
     FROM read_parquet('lake/aneel/siga-empreendimentos/*.parquet')
-    WHERE dscfaseusina = 'Operação'
+    WHERE descricao_fase_usina = 'Operação'
     GROUP BY 1 ORDER BY 2 DESC
 """).show()
 ```

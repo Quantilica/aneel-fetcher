@@ -14,10 +14,10 @@ dataset:
   formato_bruto: "um CSV único; separador ';', UTF-8, fim de linha CRLF, substituído a cada geração"
   lake: {estado: so-bruto, particoes: [], chave: [], colunas: 5}
   unidades_de_medida:
-    vlradicionalbandeirarsmwh: "R$/MWh"
+    valor_adicional_bandeira: "R$/MWh"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-12-09
+  revisado_em: 2026-12-17
   versao_fetcher: 0.1.0
 ---
 
@@ -46,10 +46,10 @@ Valor do adicional de cada bandeira tarifária por resolução homologatória, e
 | Partições | — |
 | Chave | — |
 | Colunas | 5 |
-| Unidades de medida | `vlradicionalbandeirarsmwh`: R$/MWh |
+| Unidades de medida | `valor_adicional_bandeira`: R$/MWh |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-12-09 |
+| Revisado em | 2026-12-17 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -63,26 +63,30 @@ Valor do adicional de cada bandeira tarifária por resolução homologatória, e
 
 ## Variáveis
 
-O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); a coluna "Na fonte" mostra o nome do CSV da ANEEL. Todas as colunas são gravadas como texto, como a fonte as publica. As descrições seguem o nome da coluna e os valores observados nas amostras de 9/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
+Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gravado no Parquet e "Na fonte" o nome no CSV da ANEEL. As descrições seguem o nome da coluna e os valores observados nas amostras de 17/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `datgeracaoconjuntodados` | `DatGeracaoConjuntoDados` | texto | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | todo |
-| `dscresolucao` | `DscResolucao` | texto | Resolução homologatória que fixou o adicional (por exemplo, `REH nº 1.859/2015`). | — | todo |
-| `datvigencia` | `DatVigencia` | texto | Início da vigência (AAAA-MM-DD). | — | todo |
-| `nombandeiraacionada` | `NomBandeiraAcionada` | texto | Bandeira a que o adicional se refere. | — | todo |
-| `vlradicionalbandeirarsmwh` | `VlrAdicionalBandeiraRSMWh` | texto | Adicional em R$/MWh, com vírgula decimal. | — | todo |
+| `data_geracao_arquivo` | `DatGeracaoConjuntoDados` | data | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | — |
+| `descricao_resolucao` | `DscResolucao` | texto | Resolução homologatória que fixou o adicional (por exemplo, REH nº 1.859/2015). | — | — |
+| `data_vigencia` | `DatVigencia` | data | Data de início da vigência do adicional. | — | — |
+| `nome_bandeira_acionada` | `NomBandeiraAcionada` | texto | Bandeira tarifária a que o adicional se refere. | — | — |
+| `valor_adicional_bandeira` | `VlrAdicionalBandeiraRSMWh` | decimal | Adicional da bandeira, em R$ por MWh, com duas casas decimais. | R$/MWh | — |
 
 ## No lake
 
 - Dataset `aneel/bandeiras-adicional`, sem partição.
-- Colunas como texto, nomes normalizados.
-- Estado: ainda não há carga completa deste dataset no lake; a página foi conferida contra o cabeçalho e linhas reais da fonte (9/12/2026). O esquema de referência (`<dataset>.schema.json`) e o estado `convertido` entram depois da primeira conversão completa.
+- O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/bandeiras-adicional.columns.toml`), com nomes descritivos em português.
+- Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `data_vigencia`; valores em reais (`decimal`): `valor_adicional_bandeira`.
+- As demais colunas (códigos, CNPJ, siglas, descrições e os números que o conversor ainda não lê) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
+- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`bandeiras-adicional.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
 
 ## Cuidados de uso
 
-- **O adicional vale a partir de `datvigencia`** até a próxima resolução; para ligar a um mês, use a vigência mais recente que não ultrapasse o mês.
-- **Vírgula decimal.**
+- **O adicional vale a partir de `data_vigencia`** até a próxima resolução; para ligar a um mês, use a vigência mais recente que não ultrapasse o mês.
+- **`valor_adicional_bandeira` é `decimal`** com duas casas, em R$/MWh: some e compare sem converter.
+- **Tipos e falhas.** O Parquet é tipado (veja a tabela Variáveis). Um valor fora do formato do contrato derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem fica no rodapé do Parquet (`quantilica.cast_nulls`).
+- Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (o arquivo por inteiro (27 linhas)): nenhum valor falhou no cast.
 
 ## Exemplos
 
@@ -92,9 +96,9 @@ Adicional vigente de cada bandeira na resolução mais recente.
 import duckdb
 
 duckdb.sql("""
-    SELECT nombandeiraacionada AS bandeira, datvigencia, vlradicionalbandeirarsmwh AS adicional
+    SELECT nome_bandeira_acionada AS bandeira, data_vigencia, valor_adicional_bandeira AS adicional
     FROM read_parquet('lake/aneel/bandeiras-adicional/*.parquet')
-    QUALIFY datvigencia = max(datvigencia) OVER ()
+    QUALIFY data_vigencia = max(data_vigencia) OVER ()
 """).show()
 ```
 

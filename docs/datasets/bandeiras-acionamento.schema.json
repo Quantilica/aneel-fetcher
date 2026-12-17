@@ -1,0 +1,33 @@
+{
+  "fonte": "aneel",
+  "dataset": "bandeiras-acionamento",
+  "gerado_em": "2026-12-17T11:04:59+00:00",
+  "particoes": [],
+  "colunas": [
+    {
+      "nome": "data_geracao_arquivo",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "competencia",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "nome_bandeira_acionada",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "adicional_bandeira",
+      "tipos": [
+        "string"
+      ]
+    }
+  ],
+  "arquivos": 1
+}

@@ -1,0 +1,147 @@
+{
+  "fonte": "aneel",
+  "dataset": "siga-empreendimentos",
+  "gerado_em": "2026-12-17T11:04:59+00:00",
+  "particoes": [],
+  "colunas": [
+    {
+      "nome": "data_geracao_arquivo",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "nome_empreendimento",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "codigo_nucleo_ceg",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "codigo_ceg",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "sigla_uf",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "sigla_tipo_geracao",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_fase_usina",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_origem_combustivel",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_fonte_combustivel",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_tipo_outorga",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "nome_fonte_combustivel",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "data_entrada_operacao",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "potencia_outorgada_kw",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "potencia_fiscalizada_kw",
+      "tipos": [
+        "double"
+      ]
+    },
+    {
+      "nome": "garantia_fisica_kw",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "e_geracao_qualificada",
+      "tipos": [
+        "bool"
+      ]
+    },
+    {
+      "nome": "coordenada_norte",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "coordenada_leste",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "data_inicio_vigencia_outorga",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "data_fim_vigencia_outorga",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "descricao_proprietario_regime_participacao",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_sub_bacia",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_municipios",
+      "tipos": [
+        "string"
+      ]
+    }
+  ],
+  "arquivos": 1
+}

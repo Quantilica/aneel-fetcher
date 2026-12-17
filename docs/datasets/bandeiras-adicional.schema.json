@@ -1,0 +1,39 @@
+{
+  "fonte": "aneel",
+  "dataset": "bandeiras-adicional",
+  "gerado_em": "2026-12-17T11:04:59+00:00",
+  "particoes": [],
+  "colunas": [
+    {
+      "nome": "data_geracao_arquivo",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "descricao_resolucao",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "data_vigencia",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "nome_bandeira_acionada",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "valor_adicional_bandeira",
+      "tipos": [
+        "decimal128(18, 2)"
+      ]
+    }
+  ],
+  "arquivos": 1
+}

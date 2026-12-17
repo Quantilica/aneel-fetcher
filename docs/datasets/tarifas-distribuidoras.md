@@ -14,11 +14,11 @@ dataset:
   formato_bruto: "um CSV único (91 MB declarados), separador ';', UTF-8, texto entre aspas, fim de linha CRLF, substituído a cada geração"
   lake: {estado: so-bruto, particoes: [], chave: [], colunas: 17}
   unidades_de_medida:
-    vlrtusd: "conforme dscunidadeterciaria (kW ou MWh)"
-    vlrte: "conforme dscunidadeterciaria (kW ou MWh)"
+    tarifa_tusd: "conforme descricao_unidade (kW ou MWh)"
+    tarifa_te: "conforme descricao_unidade (kW ou MWh)"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-12-09
+  revisado_em: 2026-12-17
   versao_fetcher: 0.1.0
 ---
 
@@ -47,10 +47,10 @@ Tarifas de aplicação (TUSD e TE) homologadas para as distribuidoras, por resol
 | Partições | — |
 | Chave | — |
 | Colunas | 17 |
-| Unidades de medida | `vlrtusd`: conforme dscunidadeterciaria (kW ou MWh); `vlrte`: conforme dscunidadeterciaria (kW ou MWh) |
+| Unidades de medida | `tarifa_tusd`: conforme descricao_unidade (kW ou MWh); `tarifa_te`: conforme descricao_unidade (kW ou MWh) |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-12-09 |
+| Revisado em | 2026-12-17 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -65,39 +65,43 @@ Tarifas de aplicação (TUSD e TE) homologadas para as distribuidoras, por resol
 
 ## Variáveis
 
-O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); a coluna "Na fonte" mostra o nome do CSV da ANEEL. Todas as colunas são gravadas como texto, como a fonte as publica. As descrições seguem o nome da coluna e os valores observados nas amostras de 9/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
+Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gravado no Parquet e "Na fonte" o nome no CSV da ANEEL. As descrições seguem o nome da coluna e os valores observados nas amostras de 17/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `datgeracaoconjuntodados` | `DatGeracaoConjuntoDados` | texto | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | todo |
-| `dscreh` | `DscREH` | texto | Resolução homologatória que fixou a tarifa. | — | todo |
-| `sigagente` | `SigAgente` | texto | Sigla da distribuidora. | — | todo |
-| `numcnpjdistribuidora` | `NumCNPJDistribuidora` | texto | CNPJ da distribuidora (14 dígitos, com zero à esquerda). | — | todo |
-| `datiniciovigencia` | `DatInicioVigencia` | texto | Início da vigência (AAAA-MM-DD). | — | todo |
-| `datfimvigencia` | `DatFimVigencia` | texto | Fim da vigência (AAAA-MM-DD). | — | todo |
-| `dscbasetarifaria` | `DscBaseTarifaria` | texto | Base tarifária (por exemplo, Base Econômica, Tarifa de Aplicação). | — | todo |
-| `dscsubgrupo` | `DscSubGrupo` | texto | Subgrupo tarifário (por exemplo, A2). | — | todo |
-| `dscmodalidadetarifaria` | `DscModalidadeTarifaria` | texto | Modalidade tarifária (por exemplo, Azul, Verde, Convencional). | — | todo |
-| `dscclasse` | `DscClasse` | texto | Classe de consumo. | — | todo |
-| `dscsubclasse` | `DscSubClasse` | texto | Subclasse de consumo. | — | todo |
-| `dscdetalhe` | `DscDetalhe` | texto | Detalhe do consumidor. | — | todo |
-| `nompostotarifario` | `NomPostoTarifario` | texto | Posto tarifário (por exemplo, Fora ponta, Ponta). | — | todo |
-| `dscunidadeterciaria` | `DscUnidadeTerciaria` | texto | Unidade do valor (por exemplo, kW, MWh). | — | todo |
-| `sigagenteacessante` | `SigAgenteAcessante` | texto | Agente acessante ("Não se aplica" quando não há). | — | todo |
-| `vlrtusd` | `VlrTUSD` | texto | Tarifa de uso do sistema de distribuição (TUSD), com vírgula decimal, na unidade de `dscunidadeterciaria`. | — | todo |
-| `vlrte` | `VlrTE` | texto | Tarifa de energia (TE), com vírgula decimal (pode vir como `,00`). | — | todo |
+| `data_geracao_arquivo` | `DatGeracaoConjuntoDados` | data | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | — |
+| `descricao_resolucao_homologatoria` | `DscREH` | texto | Resolução homologatória que fixou a tarifa; vazia em poucas linhas. | — | — |
+| `sigla_agente` | `SigAgente` | texto | Sigla da distribuidora, como a fonte publica. | — | — |
+| `cnpj` | `NumCNPJDistribuidora` | texto | CNPJ da distribuidora, 14 dígitos com zero à esquerda, sem máscara. | — | — |
+| `data_inicio_vigencia` | `DatInicioVigencia` | data | Início da vigência da tarifa. | — | — |
+| `data_fim_vigencia` | `DatFimVigencia` | data | Fim da vigência da tarifa; há vigências futuras. | — | — |
+| `descricao_base_tarifaria` | `DscBaseTarifaria` | texto | Base tarifária: Base Econômica ou Tarifa de Aplicação; a mesma tarifa aparece nas duas. | — | — |
+| `codigo_subgrupo_tarifario` | `DscSubGrupo` | texto | Subgrupo tarifário (por exemplo A2, A4, B1, B2). | — | — |
+| `descricao_modalidade_tarifaria` | `DscModalidadeTarifaria` | texto | Modalidade tarifária (por exemplo Azul, Verde, Branca, Convencional). | — | — |
+| `descricao_classe_consumidor` | `DscClasse` | texto | Classe de consumo; Não se aplica quando não há. | — | — |
+| `descricao_subclasse_consumidor` | `DscSubClasse` | texto | Subclasse de consumo; Não se aplica quando não há. | — | — |
+| `descricao_detalhe_consumidor` | `DscDetalhe` | texto | Detalhe do consumidor (por exemplo APE, SCEE); Não se aplica quando não há. | — | — |
+| `descricao_posto_tarifario` | `NomPostoTarifario` | texto | Posto tarifário (por exemplo Ponta, Fora ponta, Intermediário); Não se aplica quando não há. | — | — |
+| `descricao_unidade` | `DscUnidadeTerciaria` | texto | Unidade do valor da tarifa: kW ou MWh. | — | — |
+| `sigla_agente_acessante` | `SigAgenteAcessante` | texto | Agente acessante; Não se aplica quando não há; vazio em poucas linhas. | — | — |
+| `tarifa_tusd` | `VlrTUSD` | texto | Tarifa de uso do sistema de distribuição (TUSD), na unidade de descricao_unidade, como texto com vírgula decimal; cerca de 2% dos valores vêm sem a parte inteira (,00). | conforme descricao_unidade (kW ou MWh) | — |
+| `tarifa_te` | `VlrTE` | texto | Tarifa de energia (TE), na unidade de descricao_unidade, como texto com vírgula decimal; cerca de 44% dos valores vêm como ,00 (sem parte inteira). | conforme descricao_unidade (kW ou MWh) | — |
 
 ## No lake
 
 - Dataset `aneel/tarifas-distribuidoras`, sem partição; guarda a versão vigente.
-- Colunas como texto, nomes normalizados.
-- Estado: ainda não há carga completa deste dataset no lake; a página foi conferida contra o cabeçalho e linhas reais da fonte (9/12/2026). O esquema de referência (`<dataset>.schema.json`) e o estado `convertido` entram depois da primeira conversão completa.
+- O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/tarifas-distribuidoras.columns.toml`), com nomes descritivos em português.
+- Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `data_inicio_vigencia`, `data_fim_vigencia`.
+- As demais colunas (códigos, CNPJ, siglas, descrições e os números que o conversor ainda não lê) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
+- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`tarifas-distribuidoras.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
 
 ## Cuidados de uso
 
-- **`vlrtusd` e `vlrte` como texto com vírgula decimal** (em todas as 335.669 linhas há vírgula, nenhuma com ponto), e valores como `,00`.
-- **A mesma tarifa aparece em mais de uma base tarifária** (`dscbasetarifaria`); filtre a base antes de comparar.
-- **Compare com `componentes-tarifarias`** apenas depois de alinhar a resolução (`dscreh`).
+- **`tarifa_tusd` e `tarifa_te` são texto com vírgula decimal** (todas as linhas usam vírgula, nenhuma ponto). Cerca de 2% dos valores de `tarifa_tusd` e 44% dos de `tarifa_te` vêm como `,00`, sem parte inteira, forma que o conversor ainda não lê; converta com `replace(tarifa_tusd, ',', '.')::DOUBLE`.
+- **A mesma tarifa aparece em mais de uma base tarifária** (`descricao_base_tarifaria`); filtre a base antes de comparar.
+- **Compare com `componentes-tarifarias`** apenas depois de alinhar a resolução (`descricao_resolucao_homologatoria`).
+- **Tipos e falhas.** O Parquet é tipado (veja a tabela Variáveis). Um valor fora do formato do contrato derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem fica no rodapé do Parquet (`quantilica.cast_nulls`).
+- Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (o arquivo por inteiro (336.175 linhas)): nenhum valor falhou no cast.
 
 ## Exemplos
 
@@ -107,9 +111,9 @@ Maior TUSD em R$/MWh por distribuidora na vigência mais recente.
 import duckdb
 
 duckdb.sql("""
-    SELECT sigagente, max(replace(vlrtusd, ',', '.')::DOUBLE) AS tusd_max
+    SELECT sigla_agente, max(replace(tarifa_tusd, ',', '.')::DOUBLE) AS tusd_max
     FROM read_parquet('lake/aneel/tarifas-distribuidoras/*.parquet')
-    WHERE dscunidadeterciaria = 'MWh' AND datfimvigencia > current_date::VARCHAR
+    WHERE descricao_unidade = 'MWh' AND data_fim_vigencia > current_date
     GROUP BY 1 ORDER BY 2 DESC LIMIT 10
 """).show()
 ```

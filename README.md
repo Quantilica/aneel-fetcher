@@ -83,7 +83,19 @@ No bruto, cada dataset ocupa uma pasta de mesmo nome e o arquivo começa pelo no
 
 ## Escolha do formato
 
-O mesmo dado sai em CSV, ZIP e Parquet (e, às vezes, XML e JSON). O fetcher baixa um só, na ordem **ZIP, CSV, Parquet**. O Parquet da ANEEL converte identificadores para inteiro (`NumCPFCNPJ` e `NumCNPJDistribuidora` perdem o zero à esquerda) e converte datas, então o texto do CSV é o que o lake preserva. O custo é o tamanho: os CSV anuais de `componentes-tarifarias` somam 5,4 GB, contra cerca de 80 MB do Parquet.
+O mesmo dado sai em CSV, ZIP e Parquet (e, às vezes, XML e JSON). O fetcher baixa um só, na ordem **ZIP, CSV, Parquet**. O Parquet da ANEEL converte identificadores para inteiro (`NumCPFCNPJ` e `NumCNPJDistribuidora` perdem o zero à esquerda) e converte datas, então o lake parte do texto do CSV, que preserva o zero à esquerda, e aplica o tipo de cada coluna pelo contrato. O custo é o tamanho: os CSV anuais de `componentes-tarifarias` somam 5,4 GB, contra cerca de 80 MB do Parquet.
+
+## Parquet tipado e contrato de colunas
+
+O Parquet do lake é **tipado** e tem nomes descritivos em português (`SigAgente` → `sigla_agente`, `NumCPFCNPJ` → `cnpj`, `DatCompetencia` → `competencia`, `VlrReceitaFaturada` → `valor_receita_faturada`). Datas viram `date`, instantes viram `timestamp` (sem fuso), contagens viram `int32`, valores em reais viram `decimal` exato, `Sim`/`Não` vira lógico; CNPJ, códigos e textos continuam `string`, com os zeros à esquerda e os espaços à direita que a ANEEL publica.
+
+Cada dataset tem um contrato de colunas, um arquivo `contratos/<dataset_id>.columns.toml` empacotado com o fetcher. Ele é a fonte única de nomes e tipos: diz o nome da coluna no lake, o nome na fonte, o tipo, o formato da data, a descrição e a unidade que alimentam a documentação. O conversor o lê por `aneel_fetcher.lake.contrato(dataset_id)` e o aplica na escrita do Parquet; o rodapé do arquivo registra `quantilica.schema_version`, `quantilica.contract.version` e a contagem de valores que viraram nulo por falha de conversão (`quantilica.cast_nulls`).
+
+- Uma coluna do CSV que o contrato não declara **faz a conversão do arquivo falhar**: declare-a no contrato (e suba `contract_version`) antes de reconverter. É o que impede um arquivo de uma era de entrar na pasta da outra (`interrupcoes-v1` e `interrupcoes-v2`).
+- Um valor que não converte para o tipo derruba o arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e é contado no rodapé.
+- Mudar o contrato (versão ou conteúdo) faz o próximo `convert` reconverter os arquivos, sem `--force`.
+- O ano que a fonte repete dentro do arquivo (`NumAno` das interrupções, `AnoCompetencia`) é a própria partição `ano` e não é gravado no Parquet.
+- **Números que ficam texto.** O conversor ainda não lê decimal sem parte inteira (`,00`, `,64`) nem notação científica com vírgula (`2,9999999999999999E-2`), formas que a ANEEL publica em parte das linhas. As colunas afetadas (por exemplo `indice_enviado` de `continuidade`, `tarifa_te` de `tarifas-distribuidoras` e `componente_tarifario_valor` de `componentes-tarifarias`) seguem `string`, com vírgula decimal, e cada página de dataset diz qual.
 
 ## Cortesia com o portal
 

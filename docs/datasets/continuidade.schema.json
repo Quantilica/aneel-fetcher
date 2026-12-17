@@ -1,0 +1,65 @@
+{
+  "fonte": "aneel",
+  "dataset": "continuidade",
+  "gerado_em": "2026-12-17T11:04:59+00:00",
+  "particoes": [
+    "decada"
+  ],
+  "colunas": [
+    {
+      "nome": "data_geracao_arquivo",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "codigo_conjunto",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "nome_conjunto",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "sigla_agente",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "cnpj",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "sigla_indicador",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "ano_indice",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "periodo_indice",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "indice_enviado",
+      "tipos": [
+        "string"
+      ]
+    }
+  ],
+  "arquivos": 1
+}

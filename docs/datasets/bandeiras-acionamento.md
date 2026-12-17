@@ -14,10 +14,10 @@ dataset:
   formato_bruto: "um CSV único; separador ';', UTF-8, fim de linha CRLF, substituído a cada geração"
   lake: {estado: so-bruto, particoes: [], chave: [], colunas: 4}
   unidades_de_medida:
-    vlradicionalbandeira: "R$/MWh"
+    adicional_bandeira: "R$/MWh"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-12-09
+  revisado_em: 2026-12-17
   versao_fetcher: 0.1.0
 ---
 
@@ -46,10 +46,10 @@ Bandeira tarifária acionada em cada mês desde 2015, com o adicional correspond
 | Partições | — |
 | Chave | — |
 | Colunas | 4 |
-| Unidades de medida | `vlradicionalbandeira`: R$/MWh |
+| Unidades de medida | `adicional_bandeira`: R$/MWh |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-12-09 |
+| Revisado em | 2026-12-17 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -63,25 +63,29 @@ Bandeira tarifária acionada em cada mês desde 2015, com o adicional correspond
 
 ## Variáveis
 
-O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); a coluna "Na fonte" mostra o nome do CSV da ANEEL. Todas as colunas são gravadas como texto, como a fonte as publica. As descrições seguem o nome da coluna e os valores observados nas amostras de 9/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
+Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gravado no Parquet e "Na fonte" o nome no CSV da ANEEL. As descrições seguem o nome da coluna e os valores observados nas amostras de 17/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `datgeracaoconjuntodados` | `DatGeracaoConjuntoDados` | texto | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | todo |
-| `datcompetencia` | `DatCompetencia` | texto | Mês de competência (primeiro dia do mês, AAAA-MM-DD). | — | todo |
-| `nombandeiraacionada` | `NomBandeiraAcionada` | texto | Bandeira acionada: Verde, Amarela, Vermelha P1, Vermelha P2 ou Escassez Hídrica. | — | todo |
-| `vlradicionalbandeira` | `VlrAdicionalBandeira` | texto | Adicional da bandeira, com vírgula decimal (R$/MWh; a coluna equivalente de `bandeiras-adicional` traz a unidade no próprio nome). | — | todo |
+| `data_geracao_arquivo` | `DatGeracaoConjuntoDados` | data | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | — |
+| `competencia` | `DatCompetencia` | data | Mês de competência, no primeiro dia do mês. | — | — |
+| `nome_bandeira_acionada` | `NomBandeiraAcionada` | texto | Bandeira tarifária acionada no mês: Verde, Amarela, Vermelha P1, Vermelha P2 ou Escassez Hídrica. | — | — |
+| `adicional_bandeira` | `VlrAdicionalBandeira` | texto | Adicional da bandeira, em R$ por MWh, como texto com vírgula decimal (a bandeira Verde vem como ,00, sem parte inteira). | R$/MWh | — |
 
 ## No lake
 
 - Dataset `aneel/bandeiras-acionamento`, sem partição; a versão vigente substitui a anterior no lake.
-- Colunas como texto, nomes normalizados.
-- Estado: ainda não há carga completa deste dataset no lake; a página foi conferida contra o cabeçalho e linhas reais da fonte (9/12/2026). O esquema de referência (`<dataset>.schema.json`) e o estado `convertido` entram depois da primeira conversão completa.
+- O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/bandeiras-acionamento.columns.toml`), com nomes descritivos em português.
+- Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `competencia`.
+- As demais colunas (códigos, CNPJ, siglas, descrições e os números que o conversor ainda não lê) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
+- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`bandeiras-acionamento.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
 
 ## Cuidados de uso
 
-- **Vírgula decimal** em `vlradicionalbandeira`.
-- **Confira vazios e zeros** em `vlradicionalbandeira` antes de calcular média.
+- **`adicional_bandeira` é texto com vírgula decimal.** A fonte publica `,00` (sem parte inteira) para a bandeira Verde, forma que o conversor ainda não lê; converta com `replace(adicional_bandeira, ',', '.')::DOUBLE` (`.00` vale 0).
+- **Confira vazios e zeros** em `adicional_bandeira` antes de calcular média.
+- **Tipos e falhas.** O Parquet é tipado (veja a tabela Variáveis). Um valor fora do formato do contrato derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem fica no rodapé do Parquet (`quantilica.cast_nulls`).
+- Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (o arquivo por inteiro (144 linhas)): nenhum valor falhou no cast.
 
 ## Exemplos
 
@@ -91,7 +95,7 @@ Meses por bandeira acionada.
 import duckdb
 
 duckdb.sql("""
-    SELECT nombandeiraacionada AS bandeira, count(*) AS meses
+    SELECT nome_bandeira_acionada AS bandeira, count(*) AS meses
     FROM read_parquet('lake/aneel/bandeiras-acionamento/*.parquet')
     GROUP BY 1 ORDER BY 2 DESC
 """).show()

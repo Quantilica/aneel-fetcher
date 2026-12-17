@@ -35,4 +35,5 @@ descricao = "Bandeira tarifária acionada no mês: Verde, Amarela, Vermelha P1, 
 nome = "adicional_bandeira"
 nome_na_fonte = ["VlrAdicionalBandeira"]
 tipo = "string"
+unidade = "R$/MWh"
 descricao = "Adicional da bandeira, em R$ por MWh, como texto com vírgula decimal (a bandeira Verde vem como ,00, sem parte inteira)."

@@ -70,4 +70,5 @@ descricao = "Período de apuração dentro do ano, de 1 a 12."
 nome = "indice_enviado"
 nome_na_fonte = ["VlrIndiceEnviado"]
 tipo = "string"
+unidade = "DEC em horas, FEC em número de interrupções, NumCon em consumidores (conforme sigla_indicador)"
 descricao = "Valor do indicador enviado pela distribuidora, como texto com vírgula decimal; as unidades dos indicadores diferem, então filtre por sigla_indicador antes de agregar. Cerca de 40% dos valores vêm sem a parte inteira (,64, que é 0,64)."

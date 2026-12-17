@@ -13,9 +13,13 @@ dataset:
   granularidade: {espacial: "conjunto de unidades consumidoras de uma distribuidora", temporal: "anual ou mensal (ano e período)"}
   formato_bruto: "um CSV único; separador ';', UTF-8, texto entre aspas, fim de linha CRLF, substituído a cada geração"
   lake: {estado: so-bruto, particoes: [], chave: [], colunas: 9}
+  unidades_de_medida:
+    ano_indice: "ano"
+    periodo_indice: "período"
+    indice_enviado: "conforme sigla_indicador"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-12-09
+  revisado_em: 2026-12-17
   versao_fetcher: 0.1.0
 ---
 
@@ -44,10 +48,10 @@ Atributos anuais dos conjuntos de unidades consumidoras (por exemplo, área e ex
 | Partições | — |
 | Chave | — |
 | Colunas | 9 |
-| Unidades de medida | — |
+| Unidades de medida | `ano_indice`: ano; `periodo_indice`: período; `indice_enviado`: conforme sigla_indicador |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-12-09 |
+| Revisado em | 2026-12-17 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -57,35 +61,39 @@ Atributos anuais dos conjuntos de unidades consumidoras (por exemplo, área e ex
 
 ## Conteúdo
 
-- Mesmo esquema de 9 colunas dos indicadores de continuidade, com `sigindicador` de atributo. Convertida por inteiro em 9/12/2026 (fetcher 0.1.0): 788.456 linhas, `anoindice` de 2008 a 2014, 22 siglas de atributo, sem linhas repetidas.
+- Mesmo esquema de 9 colunas dos indicadores de continuidade, com `sigla_indicador` de atributo. Convertida por inteiro em 9/12/2026 (fetcher 0.1.0): 788.456 linhas, `ano_indice` de 2008 a 2014, 22 siglas de atributo, sem linhas repetidas.
 - O significado de cada sigla está no dicionário oficial; o fetcher não o baixa.
 
 ## Variáveis
 
-O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); a coluna "Na fonte" mostra o nome do CSV da ANEEL. Todas as colunas são gravadas como texto, como a fonte as publica. As descrições seguem o nome da coluna e os valores observados nas amostras de 9/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
+Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gravado no Parquet e "Na fonte" o nome no CSV da ANEEL. As descrições seguem o nome da coluna e os valores observados nas amostras de 17/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `datgeracaoconjuntodados` | `DatGeracaoConjuntoDados` | texto | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | todo |
-| `sigagente` | `SigAgente` | texto | Sigla da distribuidora (vazia em algumas linhas; a amostra tem uma com CNPJ de filial). | — | todo |
-| `numcnpj` | `NumCNPJ` | texto | CNPJ da distribuidora (14 dígitos, com zero à esquerda). | — | todo |
-| `ideconjundconsumidoras` | `IdeConjUndConsumidoras` | texto | Identificador do conjunto de unidades consumidoras. | — | todo |
-| `dscconjundconsumidoras` | `DscConjUndConsumidoras` | texto | Nome do conjunto de unidades consumidoras. | — | todo |
-| `sigindicador` | `SigIndicador` | texto | Sigla do atributo. A carga traz 22 siglas (por exemplo, `ERP`, `AREA`, `CMM`, `NUCTRU`, `PNIT`, `TSC`); o significado está no dicionário oficial. | — | todo |
-| `anoindice` | `AnoIndice` | texto | Ano de referência. | — | todo |
-| `numperiodoindice` | `NumPeriodoIndice` | texto | Período dentro do ano. | — | todo |
-| `vlrindiceenviado` | `VlrIndiceEnviado` | texto | Valor do atributo enviado pela distribuidora, com vírgula decimal. | — | todo |
+| `data_geracao_arquivo` | `DatGeracaoConjuntoDados` | data | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | — |
+| `sigla_agente` | `SigAgente` | texto | Sigla da distribuidora, como a fonte publica (em vários arquivos preenchida com espaços à direita até 20 caracteres; o lake não os apara). Vazia em algumas linhas, cujo CNPJ é de outra unidade do mesmo grupo. | — | — |
+| `cnpj` | `NumCNPJ` | texto | CNPJ da distribuidora, 14 dígitos com zero à esquerda, sem máscara. Vazio em poucas linhas. | — | — |
+| `codigo_conjunto` | `IdeConjUndConsumidoras` | texto | Identificador do conjunto de unidades consumidoras. | — | — |
+| `nome_conjunto` | `DscConjUndConsumidoras` | texto | Nome do conjunto de unidades consumidoras. | — | — |
+| `sigla_indicador` | `SigIndicador` | texto | Sigla do atributo do conjunto (22 siglas, por exemplo ERP, AREA, CMM, NUCTRU, PNIT, TSC); o significado está no dicionário oficial da ANEEL. | — | — |
+| `ano_indice` | `AnoIndice` | inteiro | Ano de referência do atributo. | ano | — |
+| `periodo_indice` | `NumPeriodoIndice` | inteiro | Período dentro do ano (de 1 a 4 nesta tabela). | período | — |
+| `indice_enviado` | `VlrIndiceEnviado` | texto | Valor do atributo enviado pela distribuidora, como texto com vírgula decimal; parte dos valores vem sem a parte inteira (,00). | conforme sigla_indicador | — |
 
 ## No lake
 
 - Dataset `aneel/continuidade-atributos`, sem partição; guarda a versão vigente.
-- Todas as colunas como texto, nomes normalizados.
-- Estado: ainda não há carga completa deste dataset no lake; a página foi conferida contra o cabeçalho e linhas reais da fonte (9/12/2026). O esquema de referência (`<dataset>.schema.json`) e o estado `convertido` entram depois da primeira conversão completa.
+- O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/continuidade-atributos.columns.toml`), com nomes descritivos em português.
+- Colunas que não são texto: datas (`date`): `data_geracao_arquivo`; inteiros (`int32`): `ano_indice`, `periodo_indice`.
+- As demais colunas (códigos, CNPJ, siglas, descrições e os números que o conversor ainda não lê) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
+- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`continuidade-atributos.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
 
 ## Cuidados de uso
 
-- **`sigagente` pode vir vazio** em linhas cujo CNPJ é de outra unidade do mesmo grupo; junte por `numcnpj` com cuidado.
-- **Vírgula decimal** em `vlrindiceenviado`.
+- **`sigla_agente` pode vir vazio** em linhas cujo CNPJ é de outra unidade do mesmo grupo; junte por `cnpj` com cuidado.
+- **`indice_enviado` é texto com vírgula decimal.** Parte dos valores vem sem a parte inteira (`,00`), forma que o conversor ainda não lê; converta com `replace(indice_enviado, ',', '.')::DOUBLE`.
+- **Tipos e falhas.** O Parquet é tipado (veja a tabela Variáveis). Um valor fora do formato do contrato derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem fica no rodapé do Parquet (`quantilica.cast_nulls`).
+- Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (o arquivo por inteiro (788.456 linhas)): nenhum valor falhou no cast.
 
 ## Exemplos
 
@@ -95,7 +103,7 @@ Quantos conjuntos têm cada sigla de atributo por ano.
 import duckdb
 
 duckdb.sql("""
-    SELECT sigindicador, anoindice, count(DISTINCT ideconjundconsumidoras) AS conjuntos
+    SELECT sigla_indicador, ano_indice, count(DISTINCT codigo_conjunto) AS conjuntos
     FROM read_parquet('lake/aneel/continuidade-atributos/*.parquet')
     GROUP BY 1, 2 ORDER BY 2, 1
 """).show()

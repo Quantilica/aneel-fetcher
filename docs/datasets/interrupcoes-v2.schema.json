@@ -1,0 +1,161 @@
+{
+  "fonte": "aneel",
+  "dataset": "interrupcoes-v2",
+  "gerado_em": "2026-12-17T11:04:59+00:00",
+  "particoes": [
+    "ano"
+  ],
+  "colunas": [
+    {
+      "nome": "data_geracao_arquivo",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "cnpj",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "nome_agente",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "sigla_agente",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "codigo_municipio_ibge",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "codigo_interrupcao",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "codigo_evento",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "codigo_ocorrencia",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "codigo_conjunto",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "nome_conjunto",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "codigo_alimentador",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "codigo_subestacao",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "mes",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "descricao_localizacao",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_motivo_expurgo",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "data_hora_inicio_interrupcao",
+      "tipos": [
+        "timestamp[us]"
+      ]
+    },
+    {
+      "nome": "data_hora_fim_interrupcao",
+      "tipos": [
+        "timestamp[us]"
+      ]
+    },
+    {
+      "nome": "descricao_fato_gerador_origem",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_fato_gerador_tipo",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_fato_gerador_causa",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_fato_gerador_detalhe",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "nivel_tensao",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "quantidade_consumidores_afetados",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "quantidade_consumidores_ativos",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "descricao_tipo_elemento_interrompido",
+      "tipos": [
+        "string"
+      ]
+    }
+  ],
+  "arquivos": 1
+}

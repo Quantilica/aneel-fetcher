@@ -62,4 +62,5 @@ descricao = "Ano a que o limite se aplica; vai até anos futuros (2032 na versã
 nome = "limite_indicador"
 nome_na_fonte = ["VlrLimite"]
 tipo = "string"
+unidade = "DEC em horas, FEC em número de interrupções (conforme sigla_indicador)"
 descricao = "Valor do limite, como texto com vírgula decimal (em geral inteiro com dois zeros, como 8,00; poucas linhas vêm sem a parte inteira)."

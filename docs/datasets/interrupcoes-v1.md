@@ -12,12 +12,16 @@ dataset:
   unidade: "uma interrupção do fornecimento em um conjunto de unidades consumidoras"
   granularidade: {espacial: "conjunto de unidades consumidoras e subestação", temporal: "instante de início e fim da interrupção"}
   formato_bruto: "um ZIP por ano com um CSV; separador ';', UTF-8, texto entre aspas, fim de linha CRLF"
-  lake: {estado: so-bruto, particoes: [ano], chave: [], colunas: 18}
+  lake: {estado: so-bruto, particoes: [ano], chave: [], colunas: 17}
+  unidades_de_medida:
+    nivel_tensao: "V"
+    quantidade_unidades_consumidoras: "unidades consumidoras"
+    quantidade_consumidores_conjunto: "consumidores"
   dados_pessoais: nenhum
   eras:
-    - {desde: "2017", mudanca: "esquema de 18 colunas, com `numordeminterrupcao` como chave (até 2025)"}
-    - {desde: "2026", mudanca: "esquema de 26 colunas e chave `codinterrupcao`; vira o dataset `interrupcoes-v2`"}
-  revisado_em: 2026-12-09
+    - {desde: "2017", mudanca: "esquema de 18 colunas, com `NumOrdemInterrupcao` como chave (até 2025)"}
+    - {desde: "2026", mudanca: "esquema de 26 colunas e chave `CodInterrupcao`; vira o dataset `interrupcoes-v2`"}
+  revisado_em: 2026-12-17
   versao_fetcher: 0.1.0
 ---
 
@@ -45,11 +49,11 @@ Interrupções de fornecimento nas redes das distribuidoras de 2017 a 2025, uma 
 | Estado no lake | so-bruto |
 | Partições | `ano` |
 | Chave | — |
-| Colunas | 18 |
-| Unidades de medida | — |
+| Colunas | 17 |
+| Unidades de medida | `nivel_tensao`: V; `quantidade_unidades_consumidoras`: unidades consumidoras; `quantidade_consumidores_conjunto`: consumidores |
 | Dados pessoais | nenhum |
-| Eras | 2017: esquema de 18 colunas, com `numordeminterrupcao` como chave (até 2025); 2026: esquema de 26 colunas e chave `codinterrupcao`; vira o dataset `interrupcoes-v2` |
-| Revisado em | 2026-12-09 |
+| Eras | 2017: esquema de 18 colunas, com `NumOrdemInterrupcao` como chave (até 2025); 2026: esquema de 26 colunas e chave `CodInterrupcao`; vira o dataset `interrupcoes-v2` |
+| Revisado em | 2026-12-17 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -65,40 +69,42 @@ Interrupções de fornecimento nas redes das distribuidoras de 2017 a 2025, uma 
 
 ## Variáveis
 
-O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); a coluna "Na fonte" mostra o nome do CSV da ANEEL. Todas as colunas são gravadas como texto, como a fonte as publica. As descrições seguem o nome da coluna e os valores observados nas amostras de 9/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
+Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gravado no Parquet e "Na fonte" o nome no CSV da ANEEL. As descrições seguem o nome da coluna e os valores observados nas amostras de 17/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `datgeracaoconjuntodados` | `DatGeracaoConjuntoDados` | texto | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | todo |
-| `ideconjuntounidadeconsumidora` | `IdeConjuntoUnidadeConsumidora` | texto | Identificador do conjunto de unidades consumidoras. | — | todo |
-| `dscconjuntounidadeconsumidora` | `DscConjuntoUnidadeConsumidora` | texto | Nome do conjunto de unidades consumidoras. | — | todo |
-| `dscalimentadorsubestacao` | `DscAlimentadorSubestacao` | texto | Alimentador da subestação. | — | todo |
-| `dscsubestacaodistribuicao` | `DscSubestacaoDistribuicao` | texto | Subestação de distribuição. | — | todo |
-| `numordeminterrupcao` | `NumOrdemInterrupcao` | texto | Número de ordem da interrupção (por exemplo, `2025-1`; o formato varia entre anos). | — | todo |
-| `dsctipointerrupcao` | `DscTipoInterrupcao` | texto | Tipo da interrupção: Programada ou Não Programada. | — | todo |
-| `idemotivointerrupcao` | `IdeMotivoInterrupcao` | texto | Código do motivo da interrupção. | — | todo |
-| `datiniciointerrupcao` | `DatInicioInterrupcao` | texto | Início da interrupção (AAAA-MM-DD HH:MM:SS). | — | todo |
-| `datfiminterrupcao` | `DatFimInterrupcao` | texto | Fim da interrupção (AAAA-MM-DD HH:MM:SS). | — | todo |
-| `dscfatogeradorinterrupcao` | `DscFatoGeradorInterrupcao` | texto | Fato gerador da interrupção, em texto livre (origem, tipo e causa). | — | todo |
-| `numniveltensao` | `NumNivelTensao` | texto | Nível de tensão (em volts; na amostra de 2025 aparece `9999`, que parece indicar nível não informado). | — | todo |
-| `numunidadeconsumidora` | `NumUnidadeConsumidora` | texto | Número de unidades consumidoras afetadas na linha. | — | todo |
-| `numconsumidorconjunto` | `NumConsumidorConjunto` | texto | Número de consumidores do conjunto. | — | todo |
-| `numano` | `NumAno` | texto | Ano da interrupção. | — | todo |
-| `nomagenteregulado` | `NomAgenteRegulado` | texto | Nome (razão social) da distribuidora. | — | todo |
-| `sigagente` | `SigAgente` | texto | Sigla da distribuidora, preenchida com espaços à direita. | — | todo |
-| `numcpfcnpj` | `NumCPFCNPJ` | texto | CNPJ da distribuidora (14 dígitos, com zero à esquerda). | — | todo |
+| `data_geracao_arquivo` | `DatGeracaoConjuntoDados` | data | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | — |
+| `codigo_conjunto` | `IdeConjuntoUnidadeConsumidora` | texto | Identificador do conjunto de unidades consumidoras. | — | — |
+| `nome_conjunto` | `DscConjuntoUnidadeConsumidora` | texto | Nome do conjunto de unidades consumidoras. | — | — |
+| `descricao_alimentador` | `DscAlimentadorSubestacao` | texto | Alimentador da subestação, texto livre que mistura números e códigos (1, 01C4, TQ302). | — | — |
+| `descricao_subestacao` | `DscSubestacaoDistribuicao` | texto | Subestação de distribuição, texto livre que mistura siglas e nomes (AAL, CGU, 72850-Realeza(OES)). | — | — |
+| `codigo_interrupcao` | `NumOrdemInterrupcao` | texto | Número de ordem da interrupção; o formato varia entre anos (2025-1, 2017-296124, números simples) e aparece NAO INFORMADO em algumas linhas. | — | — |
+| `descricao_tipo_interrupcao` | `DscTipoInterrupcao` | texto | Tipo da interrupção: Programada ou Não Programada. | — | — |
+| `codigo_motivo_interrupcao` | `IdeMotivoInterrupcao` | texto | Código do motivo da interrupção (de 0 a 6). | — | — |
+| `data_hora_inicio_interrupcao` | `DatInicioInterrupcao` | data e hora | Data e hora de início da interrupção, sem fuso, no horário local da distribuidora. | — | — |
+| `data_hora_fim_interrupcao` | `DatFimInterrupcao` | data e hora | Data e hora de fim da interrupção, sem fuso, no horário local da distribuidora. | — | — |
+| `descricao_fato_gerador` | `DscFatoGeradorInterrupcao` | texto | Fato gerador da interrupção, em texto livre (origem, tipo, causa e detalhe, com variações de grafia entre anos, como INTERNO e INTERNA). | — | — |
+| `nivel_tensao` | `NumNivelTensao` | inteiro | Nível de tensão da rede, em volts; 9999 aparece em algumas linhas e parece indicar nível não informado. | V | — |
+| `quantidade_unidades_consumidoras` | `NumUnidadeConsumidora` | inteiro | Quantidade de unidades consumidoras afetadas na linha. | unidades consumidoras | — |
+| `quantidade_consumidores_conjunto` | `NumConsumidorConjunto` | inteiro | Quantidade de consumidores do conjunto. | consumidores | — |
+| `ano` | `NumAno` | inteiro | Ano da interrupção; é o mesmo valor da partição ano (o arquivo é por ano), por isso não é gravado dentro do Parquet. | ano | — |
+| `nome_agente` | `NomAgenteRegulado` | texto | Nome (razão social) da distribuidora. | — | — |
+| `sigla_agente` | `SigAgente` | texto | Sigla da distribuidora, como a fonte publica (em vários arquivos preenchida com espaços à direita até 20 caracteres; o lake não os apara). | — | — |
+| `cnpj` | `NumCPFCNPJ` | texto | CNPJ da distribuidora, 14 dígitos com zero à esquerda, sem máscara. O nome da coluna na fonte admite CPF, mas os valores observados são CNPJ. | — | — |
 
 ## No lake
 
-- Dataset `aneel/interrupcoes-v1`, partição `ano=` (do nome do arquivo).
-- Um arquivo de 2026 na pasta `interrupcoes-v1` falha na conversão (a coluna `numordeminterrupcao` não existe nele) em vez de gerar um Parquet com colunas faltando.
-- Estado: ainda não há carga completa deste dataset no lake; a página foi conferida contra o cabeçalho e linhas reais da fonte (9/12/2026). O esquema de referência (`<dataset>.schema.json`) e o estado `convertido` entram depois da primeira conversão completa.
+- Dataset `aneel/interrupcoes-v1`, partição `ano=` (do nome do arquivo). `NumAno`, que repete o ano, é a própria partição e não é gravado no Parquet (conferido: igual ao ano do arquivo em todas as linhas).
+- Um arquivo de 2026 (26 colunas) na pasta `interrupcoes-v1` falha na conversão (o contrato não declara as colunas dele) em vez de gerar um Parquet com colunas faltando.
+- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`interrupcoes-v1.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
 
 ## Cuidados de uso
 
 - **Duas eras, dois datasets.** Para uma série de 2017 a hoje, una `interrupcoes-v1` e `interrupcoes-v2` por seleção explícita de colunas: os nomes e o número de colunas diferem.
-- **`numniveltensao` igual a 9999** aparece na amostra de 2025 e parece indicar nível não informado; confira com o dicionário oficial.
+- **`nivel_tensao` igual a 9999** aparece na amostra de 2025 e parece indicar nível não informado; confira com o dicionário oficial.
 - **Fato gerador em texto livre**, com variações de grafia entre anos (`INTERNO` e `INTERNA`).
+- **Tipos e falhas.** O Parquet é tipado (veja a tabela Variáveis). Um valor fora do formato do contrato derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem fica no rodapé do Parquet (`quantilica.cast_nulls`).
+- Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (o ZIP de 2017 por inteiro (3.474.016 linhas) e as primeiras 80 mil linhas de cada um dos de 2018 a 2025): nenhum valor falhou no cast.
 
 ## Exemplos
 
@@ -108,7 +114,7 @@ Interrupções por tipo em 2017.
 import duckdb
 
 duckdb.sql("""
-    SELECT dsctipointerrupcao AS tipo, count(*) AS linhas
+    SELECT descricao_tipo_interrupcao AS tipo, count(*) AS linhas
     FROM read_parquet('lake/aneel/interrupcoes-v1/**/*.parquet', hive_partitioning = true)
     WHERE ano = 2017
     GROUP BY 1 ORDER BY 2 DESC

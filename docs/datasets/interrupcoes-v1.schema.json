@@ -1,0 +1,113 @@
+{
+  "fonte": "aneel",
+  "dataset": "interrupcoes-v1",
+  "gerado_em": "2026-12-17T11:04:59+00:00",
+  "particoes": [
+    "ano"
+  ],
+  "colunas": [
+    {
+      "nome": "data_geracao_arquivo",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "codigo_conjunto",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "nome_conjunto",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_alimentador",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_subestacao",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "codigo_interrupcao",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "descricao_tipo_interrupcao",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "codigo_motivo_interrupcao",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "data_hora_inicio_interrupcao",
+      "tipos": [
+        "timestamp[us]"
+      ]
+    },
+    {
+      "nome": "data_hora_fim_interrupcao",
+      "tipos": [
+        "timestamp[us]"
+      ]
+    },
+    {
+      "nome": "descricao_fato_gerador",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "nivel_tensao",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "quantidade_unidades_consumidoras",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "quantidade_consumidores_conjunto",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "nome_agente",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "sigla_agente",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "cnpj",
+      "tipos": [
+        "string"
+      ]
+    }
+  ],
+  "arquivos": 1
+}

@@ -13,9 +13,32 @@ dataset:
   granularidade: {espacial: "distribuidora", temporal: "mensal"}
   formato_bruto: "um CSV único; separador ';', UTF-8, fim de linha CRLF; `SigAgente` é a primeira coluna"
   lake: {estado: so-bruto, particoes: [], chave: [], colunas: 26}
+  unidades_de_medida:
+    valor_receita_faturada: "R$"
+    valor_repasse_conta_bandeira: "R$"
+    valor_resultado_mcp: "R$"
+    valor_cceard: "R$"
+    valor_risco_hidrologico_ccgf_repactuadas: "R$"
+    valor_risco_hidrologico_itaipu: "R$"
+    valor_risco_hidrologico_repactuadas: "R$"
+    valor_risco_hidrologico_ccgf: "R$"
+    valor_previsao_risco_hidrologico: "R$"
+    valor_premio_risco: "R$"
+    valor_ess_eer: "R$"
+    valor_ressarcimento_coner: "R$"
+    valor_cva_energia_mes_anterior: "R$"
+    valor_ess_eer_mes_anterior: "R$"
+    valor_exposicao_involuntaria_mes_anterior: "R$"
+    valor_cva_energia_receita_alocada: "R$"
+    valor_cva_ess_eer_receita_alocada: "R$"
+    valor_exposicao_involuntaria_receita_alocada: "R$"
+    valor_cva_energia_apos_repasse: "R$"
+    valor_cva_ess_eer_apos_repasse: "R$"
+    valor_exposicao_involuntaria_apos_repasse: "R$"
+    valor_ajuste_repasse: "R$"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-12-09
+  revisado_em: 2026-12-17
   versao_fetcher: 0.1.0
 ---
 
@@ -44,10 +67,10 @@ Receita faturada, repasses e saldos da Conta Bandeira de cada distribuidora, por
 | Partições | — |
 | Chave | — |
 | Colunas | 26 |
-| Unidades de medida | — |
+| Unidades de medida | `valor_receita_faturada`: R$; `valor_repasse_conta_bandeira`: R$; `valor_resultado_mcp`: R$; `valor_cceard`: R$; `valor_risco_hidrologico_ccgf_repactuadas`: R$; `valor_risco_hidrologico_itaipu`: R$; `valor_risco_hidrologico_repactuadas`: R$; `valor_risco_hidrologico_ccgf`: R$; `valor_previsao_risco_hidrologico`: R$; `valor_premio_risco`: R$; `valor_ess_eer`: R$; `valor_ressarcimento_coner`: R$; `valor_cva_energia_mes_anterior`: R$; `valor_ess_eer_mes_anterior`: R$; `valor_exposicao_involuntaria_mes_anterior`: R$; `valor_cva_energia_receita_alocada`: R$; `valor_cva_ess_eer_receita_alocada`: R$; `valor_exposicao_involuntaria_receita_alocada`: R$; `valor_cva_energia_apos_repasse`: R$; `valor_cva_ess_eer_apos_repasse`: R$; `valor_exposicao_involuntaria_apos_repasse`: R$; `valor_ajuste_repasse`: R$ |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-12-09 |
+| Revisado em | 2026-12-17 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -57,52 +80,56 @@ Receita faturada, repasses e saldos da Conta Bandeira de cada distribuidora, por
 
 ## Conteúdo
 
-- Uma linha por distribuidora e mês. Convertida por inteiro em 9/12/2026 (fetcher 0.1.0): 24.377 linhas, 114 distribuidoras (`sigagente` aparado), competências de 2015-01 a 2026-10.
+- Uma linha por distribuidora e mês. Convertida por inteiro em 9/12/2026 (fetcher 0.1.0): 24.377 linhas, 114 distribuidoras (`sigla_agente` aparado), competências de 2015-01 a 2026-10.
 - As descrições das colunas `Vlr...` seguem o nome da coluna; o significado regulatório exato está no dicionário oficial (PDF), que o fetcher não baixa.
 
 ## Variáveis
 
-O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); a coluna "Na fonte" mostra o nome do CSV da ANEEL. Todas as colunas são gravadas como texto, como a fonte as publica. As descrições seguem o nome da coluna e os valores observados nas amostras de 9/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
+Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gravado no Parquet e "Na fonte" o nome no CSV da ANEEL. As descrições seguem o nome da coluna e os valores observados nas amostras de 17/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `sigagente` | `SigAgente` | texto | Sigla da distribuidora, preenchida com espaços à direita. | — | todo |
-| `datgeracaoconjuntodados` | `DatGeracaoConjuntoDados` | texto | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | todo |
-| `numcnpjdistribuidora` | `NumCNPJDistribuidora` | texto | CNPJ da distribuidora (14 dígitos, com zero à esquerda). | — | todo |
-| `datcompetencia` | `DatCompetencia` | texto | Mês de competência (primeiro dia do mês, AAAA-MM-DD). | — | todo |
-| `vlrreceitafaturada` | `VlrReceitaFaturada` | texto | Receita faturada com as bandeiras no mês, em R$. | — | todo |
-| `vlrrepassecontabandeira` | `VlrRepasseContaBandeira` | texto | Repasse da Conta Bandeira à distribuidora, em R$. | — | todo |
-| `vlrresultadomcp` | `VlrResultadoMCP` | texto | Resultado no mercado de curto prazo, em R$. | — | todo |
-| `vlrcceard` | `VlrCCEARD` | texto | Valor ligado aos contratos de energia da distribuidora (CCEAR-D), em R$. | — | todo |
-| `vlrriscohidrologicoccgfrepactuadas` | `VlrRiscoHidrologicoCCGFRepactuadas` | texto | Risco hidrológico (CCGF, repactuadas), em R$. | — | todo |
-| `vlrriscohidrologicoitaipu` | `VlrRiscoHidrologicoItaipu` | texto | Risco hidrológico de Itaipu, em R$. | — | todo |
-| `vlrriscohidrologicorepactuadas` | `VlrRiscoHidrologicoRepactuadas` | texto | Risco hidrológico das usinas repactuadas, em R$. | — | todo |
-| `vlrriscohidrologicoccgf` | `VlrRiscoHidrologicoCCGF` | texto | Risco hidrológico do regime de cotas (CCGF), em R$. | — | todo |
-| `vlrprevisaoriscohidrologico` | `VlrPrevisaoRiscoHidrologico` | texto | Previsão do risco hidrológico, em R$. | — | todo |
-| `vlrpremioderisco` | `VlrPremioDeRisco` | texto | Prêmio de risco, em R$. | — | todo |
-| `vlresseer` | `VlrESSEER` | texto | Encargo de serviço do sistema e de energia de reserva, em R$. | — | todo |
-| `vlrressarcimentoconer` | `VlrRessarcimentoCONER` | texto | Ressarcimento da CONER, em R$. | — | todo |
-| `vlrcvaenergiamesanterior` | `VlrCVAEnergiaMesAnterior` | texto | CVA de energia do mês anterior, em R$. | — | todo |
-| `vlresseermesanterior` | `VlrESSEERMesAnterior` | texto | ESS/EER do mês anterior, em R$. | — | todo |
-| `vlrexposicaoinvoluntariamesant` | `VlrExposicaoInvoluntariaMesAnt` | texto | Exposição involuntária do mês anterior, em R$. | — | todo |
-| `vlrcvaenergiareceitaalocada` | `VlrCVAEnergiaReceitaAlocada` | texto | CVA de energia com a receita alocada, em R$. | — | todo |
-| `vlrcvaesseerreceitaalocada` | `VlrCVAESSEERReceitaAlocada` | texto | CVA de ESS/EER com a receita alocada, em R$. | — | todo |
-| `vlrexposicaoinvolunreceitaaloc` | `VlrExposicaoInvolunReceitaAloc` | texto | Exposição involuntária com a receita alocada, em R$. | — | todo |
-| `vlrcvaenergiaaposrepasse` | `VlrCVAEnergiaAposRepasse` | texto | CVA de energia depois do repasse, em R$. | — | todo |
-| `vlrcvaesseeraposrepasse` | `VlrCVAESSEERAposRepasse` | texto | CVA de ESS/EER depois do repasse, em R$. | — | todo |
-| `vlrexposicaoinvolunaposrepasse` | `VlrExposicaoInvolunAposRepasse` | texto | Exposição involuntária depois do repasse, em R$. | — | todo |
-| `vlrajusterepasse` | `VlrAjusteRepasse` | texto | Ajuste do repasse, em R$ (vazio em algumas linhas). | — | todo |
+| `sigla_agente` | `SigAgente` | texto | Sigla da distribuidora, como a fonte publica (em vários arquivos preenchida com espaços à direita até 20 caracteres; o lake não os apara). | — | — |
+| `data_geracao_arquivo` | `DatGeracaoConjuntoDados` | data | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | — |
+| `cnpj` | `NumCNPJDistribuidora` | texto | CNPJ da distribuidora, 14 dígitos com zero à esquerda, sem máscara. | — | — |
+| `competencia` | `DatCompetencia` | data | Mês de competência, no primeiro dia do mês. | — | — |
+| `valor_receita_faturada` | `VlrReceitaFaturada` | decimal | Receita faturada com as bandeiras no mês, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_repasse_conta_bandeira` | `VlrRepasseContaBandeira` | decimal | Repasse da Conta Bandeira à distribuidora, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_resultado_mcp` | `VlrResultadoMCP` | decimal | Resultado no mercado de curto prazo (MCP), em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_cceard` | `VlrCCEARD` | decimal | Valor ligado aos contratos de energia da distribuidora (CCEAR-D), em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_risco_hidrologico_ccgf_repactuadas` | `VlrRiscoHidrologicoCCGFRepactuadas` | decimal | Risco hidrológico (CCGF, repactuadas), em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_risco_hidrologico_itaipu` | `VlrRiscoHidrologicoItaipu` | decimal | Risco hidrológico de Itaipu, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_risco_hidrologico_repactuadas` | `VlrRiscoHidrologicoRepactuadas` | decimal | Risco hidrológico das usinas repactuadas, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_risco_hidrologico_ccgf` | `VlrRiscoHidrologicoCCGF` | decimal | Risco hidrológico do regime de cotas (CCGF), em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_previsao_risco_hidrologico` | `VlrPrevisaoRiscoHidrologico` | decimal | Previsão do risco hidrológico, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_premio_risco` | `VlrPremioDeRisco` | decimal | Prêmio de risco, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_ess_eer` | `VlrESSEER` | decimal | Encargo de serviço do sistema e de energia de reserva (ESS/EER), em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_ressarcimento_coner` | `VlrRessarcimentoCONER` | decimal | Ressarcimento da CONER, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_cva_energia_mes_anterior` | `VlrCVAEnergiaMesAnterior` | decimal | CVA de energia do mês anterior, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_ess_eer_mes_anterior` | `VlrESSEERMesAnterior` | decimal | ESS/EER do mês anterior, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_exposicao_involuntaria_mes_anterior` | `VlrExposicaoInvoluntariaMesAnt` | decimal | Exposição involuntária do mês anterior, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_cva_energia_receita_alocada` | `VlrCVAEnergiaReceitaAlocada` | decimal | CVA de energia com a receita alocada, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_cva_ess_eer_receita_alocada` | `VlrCVAESSEERReceitaAlocada` | decimal | CVA de ESS/EER com a receita alocada, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_exposicao_involuntaria_receita_alocada` | `VlrExposicaoInvolunReceitaAloc` | decimal | Exposição involuntária com a receita alocada, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_cva_energia_apos_repasse` | `VlrCVAEnergiaAposRepasse` | decimal | CVA de energia depois do repasse, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_cva_ess_eer_apos_repasse` | `VlrCVAESSEERAposRepasse` | decimal | CVA de ESS/EER depois do repasse, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_exposicao_involuntaria_apos_repasse` | `VlrExposicaoInvolunAposRepasse` | decimal | Exposição involuntária depois do repasse, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL. | R$ | — |
+| `valor_ajuste_repasse` | `VlrAjusteRepasse` | decimal | Ajuste do repasse, em reais, com até quatro casas decimais; vazio em mais da metade das linhas. | R$ | — |
 
 ## No lake
 
 - Dataset `aneel/bandeiras-conta-bandeira`, sem partição.
-- Colunas como texto, nomes normalizados.
-- Estado: ainda não há carga completa deste dataset no lake; a página foi conferida contra o cabeçalho e linhas reais da fonte (9/12/2026). O esquema de referência (`<dataset>.schema.json`) e o estado `convertido` entram depois da primeira conversão completa.
+- O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/bandeiras-conta-bandeira.columns.toml`), com nomes descritivos em português.
+- Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `competencia`; valores em reais (`decimal`): `valor_receita_faturada`, `valor_repasse_conta_bandeira`, `valor_resultado_mcp`, `valor_cceard`, `valor_risco_hidrologico_ccgf_repactuadas`, `valor_risco_hidrologico_itaipu`, `valor_risco_hidrologico_repactuadas`, `valor_risco_hidrologico_ccgf`, `valor_previsao_risco_hidrologico`, `valor_premio_risco`, `valor_ess_eer`, `valor_ressarcimento_coner`, `valor_cva_energia_mes_anterior`, `valor_ess_eer_mes_anterior`, `valor_exposicao_involuntaria_mes_anterior`, `valor_cva_energia_receita_alocada`, `valor_cva_ess_eer_receita_alocada`, `valor_exposicao_involuntaria_receita_alocada`, `valor_cva_energia_apos_repasse`, `valor_cva_ess_eer_apos_repasse`, `valor_exposicao_involuntaria_apos_repasse`, `valor_ajuste_repasse`.
+- As demais colunas (códigos, CNPJ, siglas, descrições e os números que o conversor ainda não lê) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
+- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`bandeiras-conta-bandeira.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
 
 ## Cuidados de uso
 
-- **`sigagente` é a primeira coluna** neste arquivo (nos demais é a segunda): junte por nome, não por posição.
-- **Vírgula decimal**, valores negativos e campos vazios (`vlrajusterepasse`).
+- **`sigla_agente` é a primeira coluna** neste arquivo (nos demais é a segunda): junte por nome, não por posição.
+- **Valores negativos e campos vazios** (`valor_ajuste_repasse`, vazio em mais da metade das linhas). Os `valor_*` são `decimal` com até quatro casas, em reais: somam sem erro de arredondamento.
+- **Tipos e falhas.** O Parquet é tipado (veja a tabela Variáveis). Um valor fora do formato do contrato derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem fica no rodapé do Parquet (`quantilica.cast_nulls`).
+- Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (o arquivo por inteiro (14.060 linhas)): nenhum valor falhou no cast.
 
 ## Exemplos
 
@@ -112,7 +139,7 @@ Receita faturada total da Conta Bandeira por ano.
 import duckdb
 
 duckdb.sql("""
-    SELECT year(datcompetencia::DATE) AS ano, round(sum(replace(vlrreceitafaturada, ',', '.')::DOUBLE) / 1e6, 1) AS milhoes_rs
+    SELECT year(competencia) AS ano, round(sum(valor_receita_faturada) / 1e6, 1) AS milhoes_rs
     FROM read_parquet('lake/aneel/bandeiras-conta-bandeira/*.parquet')
     GROUP BY 1 ORDER BY 1
 """).show()

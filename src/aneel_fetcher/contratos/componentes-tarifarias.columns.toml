@@ -117,4 +117,5 @@ descricao = "Componente tarifária (por exemplo TUSD, TE e seus encargos; 41 com
 nome = "componente_tarifario_valor"
 nome_na_fonte = ["VlrComponenteTarifario"]
 tipo = "string"
+unidade = "conforme descricao_unidade (por exemplo, R$/MWh)"
 descricao = "Valor da componente, na unidade de descricao_unidade, como texto com vírgula decimal. Mistura inteiros (0), decimais (0,02) e notação científica com vírgula (2,9999999999999999E-2, em cerca de 2% das linhas)."

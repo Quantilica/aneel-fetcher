@@ -11,13 +11,13 @@ dataset:
   cobertura: {inicio: "2012", fim: em-curso}
   unidade: "o valor de uma componente tarifária, para uma distribuidora, um período de vigência e uma combinação de classe, modalidade e posto"
   granularidade: {espacial: "distribuidora", temporal: "vigência da tarifa (data inicial e final)"}
-  formato_bruto: "um CSV por ano; separador ';', UTF-8, texto entre aspas, fim de linha CRLF, vírgula ou ponto decimal conforme o arquivo"
+  formato_bruto: "um CSV por ano; separador ';', UTF-8, texto entre aspas, fim de linha CRLF, vírgula decimal (os arquivos de 2012 a 2026 conferidos em 2026-12-17 usam vírgula)"
   lake: {estado: so-bruto, particoes: [ano], chave: [], colunas: 17}
   unidades_de_medida:
-    vlrcomponentetarifario: "conforme dscunidade (por exemplo, R$/MWh)"
+    componente_tarifario_valor: "conforme descricao_unidade (por exemplo, R$/MWh)"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-12-09
+  revisado_em: 2026-12-17
   versao_fetcher: 0.1.0
 ---
 
@@ -41,15 +41,15 @@ Valores das componentes das tarifas homologadas das distribuidoras (TUSD, TE e e
 | Cobertura | 2012 a em-curso |
 | Unidade (uma linha) | o valor de uma componente tarifária, para uma distribuidora, um período de vigência e uma combinação de classe, modalidade e posto |
 | Granularidade | espacial: distribuidora; temporal: vigência da tarifa (data inicial e final) |
-| Formato bruto | um CSV por ano; separador ';', UTF-8, texto entre aspas, fim de linha CRLF, vírgula ou ponto decimal conforme o arquivo |
+| Formato bruto | um CSV por ano; separador ';', UTF-8, texto entre aspas, fim de linha CRLF, vírgula decimal (os arquivos de 2012 a 2026 conferidos em 2026-12-17 usam vírgula) |
 | Estado no lake | so-bruto |
 | Partições | `ano` |
 | Chave | — |
 | Colunas | 17 |
-| Unidades de medida | `vlrcomponentetarifario`: conforme dscunidade (por exemplo, R$/MWh) |
+| Unidades de medida | `componente_tarifario_valor`: conforme descricao_unidade (por exemplo, R$/MWh) |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-12-09 |
+| Revisado em | 2026-12-17 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -64,39 +64,43 @@ Valores das componentes das tarifas homologadas das distribuidoras (TUSD, TE e e
 
 ## Variáveis
 
-O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); a coluna "Na fonte" mostra o nome do CSV da ANEEL. Todas as colunas são gravadas como texto, como a fonte as publica. As descrições seguem o nome da coluna e os valores observados nas amostras de 9/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
+Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gravado no Parquet e "Na fonte" o nome no CSV da ANEEL. As descrições seguem o nome da coluna e os valores observados nas amostras de 17/12/2026; o dicionário oficial (PDF) publicado com o conjunto vale em caso de dúvida.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `datgeracaoconjuntodados` | `DatGeracaoConjuntoDados` | texto | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | todo |
-| `dscresolucaohomologatoria` | `DscResolucaoHomologatoria` | texto | Resolução homologatória que fixou a tarifa. | — | todo |
-| `signomeagente` | `SigNomeAgente` | texto | Sigla ou nome do agente (distribuidora). | — | todo |
-| `numcpfcnpj` | `NumCPFCNPJ` | texto | CNPJ da distribuidora (14 dígitos, com zero à esquerda). O nome admite CPF, mas os valores observados são CNPJ. | — | todo |
-| `datiniciovigencia` | `DatInicioVigencia` | texto | Início da vigência da tarifa (AAAA-MM-DD). | — | todo |
-| `datfimvigencia` | `DatFimVigencia` | texto | Fim da vigência da tarifa (AAAA-MM-DD). | — | todo |
-| `dscbasetarifaria` | `DscBaseTarifaria` | texto | Base tarifária (por exemplo, Base Econômica, CVA). | — | todo |
-| `dscsubgrupotarifario` | `DscSubGrupoTarifario` | texto | Subgrupo tarifário (por exemplo, A2, B1, B2). | — | todo |
-| `dscmodalidadetarifaria` | `DscModalidadeTarifaria` | texto | Modalidade tarifária (por exemplo, Branca, Convencional pré-pagamento). | — | todo |
-| `dscclasseconsumidor` | `DscClasseConsumidor` | texto | Classe do consumidor (por exemplo, Residencial, Rural). | — | todo |
-| `dscsubclasseconsumidor` | `DscSubClasseConsumidor` | texto | Subclasse do consumidor. | — | todo |
-| `dscdetalheconsumidor` | `DscDetalheConsumidor` | texto | Detalhe do consumidor ("Não se aplica" quando não há). | — | todo |
-| `dscpostotarifario` | `DscPostoTarifario` | texto | Posto tarifário (por exemplo, Fora ponta). | — | todo |
-| `dscunidade` | `DscUnidade` | texto | Unidade do valor da componente (por exemplo, R$/MWh). | — | todo |
-| `signomeagenteacessante` | `SigNomeAgenteAcessante` | texto | Agente acessante ("Não se aplica" quando não há). | — | todo |
-| `dsccomponentetarifario` | `DscComponenteTarifario` | texto | Componente tarifária (por exemplo, TUSD, TE e seus encargos). | — | todo |
-| `vlrcomponentetarifario` | `VlrComponenteTarifario` | texto | Valor da componente, na unidade de `dscunidade`. | — | todo |
+| `data_geracao_arquivo` | `DatGeracaoConjuntoDados` | data | Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência. | — | — |
+| `descricao_resolucao_homologatoria` | `DscResolucaoHomologatoria` | texto | Resolução homologatória que fixou a tarifa. | — | — |
+| `sigla_agente` | `SigNomeAgente` | texto | Sigla ou nome da distribuidora, como a fonte publica. | — | — |
+| `cnpj` | `NumCPFCNPJ` | texto | CNPJ da distribuidora, 14 dígitos com zero à esquerda, sem máscara. O nome da coluna na fonte admite CPF, mas os valores observados são CNPJ. | — | — |
+| `data_inicio_vigencia` | `DatInicioVigencia` | data | Início da vigência da tarifa. | — | — |
+| `data_fim_vigencia` | `DatFimVigencia` | data | Fim da vigência da tarifa. | — | — |
+| `descricao_base_tarifaria` | `DscBaseTarifaria` | texto | Base tarifária: Base Econômica, Tarifa de Aplicação ou CVA. | — | — |
+| `codigo_subgrupo_tarifario` | `DscSubGrupoTarifario` | texto | Subgrupo tarifário (por exemplo A2, A3a, A4, B1, B2). | — | — |
+| `descricao_modalidade_tarifaria` | `DscModalidadeTarifaria` | texto | Modalidade tarifária (por exemplo Azul, Verde, Branca, Convencional). | — | — |
+| `descricao_classe_consumidor` | `DscClasseConsumidor` | texto | Classe do consumidor (por exemplo Residencial, Rural); Não se aplica quando não há. | — | — |
+| `descricao_subclasse_consumidor` | `DscSubClasseConsumidor` | texto | Subclasse do consumidor; Não se aplica quando não há. | — | — |
+| `descricao_detalhe_consumidor` | `DscDetalheConsumidor` | texto | Detalhe do consumidor; Não se aplica quando não há. | — | — |
+| `descricao_posto_tarifario` | `DscPostoTarifario` | texto | Posto tarifário (por exemplo Ponta, Fora ponta, Intermediário); Não se aplica quando não há. | — | — |
+| `descricao_unidade` | `DscUnidade` | texto | Unidade do valor da componente tarifária (R$/MWh ou R$/kW). | — | — |
+| `sigla_agente_acessante` | `SigNomeAgenteAcessante` | texto | Agente acessante; Não se aplica quando não há. | — | — |
+| `descricao_componente_tarifario` | `DscComponenteTarifario` | texto | Componente tarifária (por exemplo TUSD, TE e seus encargos; 41 componentes em 2013). | — | — |
+| `componente_tarifario_valor` | `VlrComponenteTarifario` | texto | Valor da componente, na unidade de descricao_unidade, como texto com vírgula decimal. Mistura inteiros (0), decimais (0,02) e notação científica com vírgula (2,9999999999999999E-2, em cerca de 2% das linhas). | conforme descricao_unidade (por exemplo, R$/MWh) | — |
 
 ## No lake
 
 - Dataset `aneel/componentes-tarifarias`, partição `ano=` (do nome do arquivo).
-- Todas as colunas como texto; `vlrcomponentetarifario` fica com o texto da fonte (ponto ou vírgula decimal conforme o arquivo).
-- Estado: ainda não há carga completa deste dataset no lake; a página foi conferida contra o cabeçalho e linhas reais da fonte (9/12/2026). O esquema de referência (`<dataset>.schema.json`) e o estado `convertido` entram depois da primeira conversão completa.
+- O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/componentes-tarifarias.columns.toml`), com nomes descritivos em português.
+- Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `data_inicio_vigencia`, `data_fim_vigencia`.
+- As demais colunas (códigos, CNPJ, siglas, descrições e os números que o conversor ainda não lê) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
+- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`componentes-tarifarias.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
 
 ## Cuidados de uso
 
-- **Separador decimal misto.** O arquivo de 2013 usa só vírgula (e inteiros sem separador); a sondagem da fonte registrou arquivos com ponto. Detecte o separador por arquivo antes de converter.
+- **`componente_tarifario_valor` é texto.** Mistura inteiros (`0`), decimais com vírgula (`0,02`) e notação científica com vírgula (`2,9999999999999999E-2`, cerca de 2% das linhas), e o conversor ainda não lê a última forma. Todos os arquivos conferidos em 2026-12-17 (2012 a 2026) usam vírgula, sem ponto; converta com `replace(componente_tarifario_valor, ',', '.')::DOUBLE`.
 - **O ano da partição é o do arquivo**, não o ano de vigência: uma tarifa vigente de 2025 a 2026 aparece no arquivo em que a ANEEL a publicou.
 - **Valores repetidos** de uma resolução entre arquivos de anos vizinhos são possíveis; confira antes de somar.
+- **Tipos e falhas.** O Parquet é tipado (veja a tabela Variáveis). Um valor fora do formato do contrato derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem fica no rodapé do Parquet (`quantilica.cast_nulls`).
+- Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (o arquivo de 2013 por inteiro (733.654 linhas) e as primeiras 14 mil linhas de cada um dos de 2012, 2014, 2016, 2018, 2020, 2022, 2024, 2025 e 2026): nenhum valor falhou no cast.
 
 ## Exemplos
 
@@ -106,9 +110,10 @@ Valor médio da TUSD por classe em 2013 (cuidado com o separador decimal).
 import duckdb
 
 duckdb.sql("""
-    SELECT dscclasseconsumidor AS classe, round(avg(replace(vlrcomponentetarifario, ',', '.')::DOUBLE), 2) AS media
+    SELECT descricao_classe_consumidor AS classe,
+           round(avg(replace(componente_tarifario_valor, ',', '.')::DOUBLE), 2) AS media
     FROM read_parquet('lake/aneel/componentes-tarifarias/**/*.parquet', hive_partitioning = true)
-    WHERE ano = 2013 AND dsccomponentetarifario LIKE 'TUSD%'
+    WHERE ano = 2013 AND descricao_componente_tarifario LIKE 'TUSD%'
     GROUP BY 1 ORDER BY 2 DESC
 """).show()
 ```
