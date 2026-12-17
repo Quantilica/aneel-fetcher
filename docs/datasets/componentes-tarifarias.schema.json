@@ -1,7 +1,7 @@
 {
   "fonte": "aneel",
   "dataset": "componentes-tarifarias",
-  "gerado_em": "2026-12-17T11:04:59+00:00",
+  "gerado_em": "2026-12-17T12:24:54+00:00",
   "particoes": [
     "ano"
   ],
@@ -103,11 +103,11 @@
       ]
     },
     {
-      "nome": "componente_tarifario_valor",
+      "nome": "valor_componente_tarifario",
       "tipos": [
-        "string"
+        "double"
       ]
     }
   ],
-  "arquivos": 1
+  "arquivos": 2
 }

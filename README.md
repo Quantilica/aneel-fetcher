@@ -87,7 +87,7 @@ O mesmo dado sai em CSV, ZIP e Parquet (e, às vezes, XML e JSON). O fetcher bai
 
 ## Parquet tipado e contrato de colunas
 
-O Parquet do lake é **tipado** e tem nomes descritivos em português (`SigAgente` → `sigla_agente`, `NumCPFCNPJ` → `cnpj`, `DatCompetencia` → `competencia`, `VlrReceitaFaturada` → `valor_receita_faturada`). Datas viram `date`, instantes viram `timestamp` (sem fuso), contagens viram `int32`, valores em reais viram `decimal` exato, `Sim`/`Não` vira lógico; CNPJ, códigos e textos continuam `string`, com os zeros à esquerda e os espaços à direita que a ANEEL publica.
+O Parquet do lake é **tipado** e tem nomes descritivos em português (`SigAgente` → `sigla_agente`, `NumCPFCNPJ` → `cnpj`, `DatCompetencia` → `competencia`, `VlrReceitaFaturada` → `valor_receita_faturada`). Datas viram `date`, instantes viram `timestamp` (sem fuso), contagens viram `int32`, valores em reais, tarifas e potências viram `decimal` exato (ou `float64` quando a fonte mistura casas), `Sim`/`Não` vira lógico; CNPJ, códigos e textos continuam `string`, com os zeros à esquerda e os espaços à direita que a ANEEL publica.
 
 Cada dataset tem um contrato de colunas, um arquivo `contratos/<dataset_id>.columns.toml` empacotado com o fetcher. Ele é a fonte única de nomes e tipos: diz o nome da coluna no lake, o nome na fonte, o tipo, o formato da data, a descrição e a unidade que alimentam a documentação. O conversor o lê por `aneel_fetcher.lake.contrato(dataset_id)` e o aplica na escrita do Parquet; o rodapé do arquivo registra `quantilica.schema_version`, `quantilica.contract.version` e a contagem de valores que viraram nulo por falha de conversão (`quantilica.cast_nulls`).
 
@@ -95,7 +95,7 @@ Cada dataset tem um contrato de colunas, um arquivo `contratos/<dataset_id>.colu
 - Um valor que não converte para o tipo derruba o arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e é contado no rodapé.
 - Mudar o contrato (versão ou conteúdo) faz o próximo `convert` reconverter os arquivos, sem `--force`.
 - O ano que a fonte repete dentro do arquivo (`NumAno` das interrupções, `AnoCompetencia`) é a própria partição `ano` e não é gravado no Parquet.
-- **Números que ficam texto.** O conversor ainda não lê decimal sem parte inteira (`,00`, `,64`) nem notação científica com vírgula (`2,9999999999999999E-2`), formas que a ANEEL publica em parte das linhas. As colunas afetadas (por exemplo `indice_enviado` de `continuidade`, `tarifa_te` de `tarifas-distribuidoras` e `componente_tarifario_valor` de `componentes-tarifarias`) seguem `string`, com vírgula decimal, e cada página de dataset diz qual.
+- **Números sem parte inteira e notação científica.** A ANEEL publica parte dos números sem a parte inteira (`,00`, `,64`) e alguns em notação científica com vírgula (`2,9999999999999999E-2`); o contrato os lê. Onde a fonte tem casas fixas a coluna é `decimal(18,2)` (por exemplo `valor_indice_enviado` de `continuidade`, `valor_tarifa_te` de `tarifas-distribuidoras`, `potencia_outorgada_kw` do SIGA); onde ela mistura casas e notação científica é `float64` (`valor_componente_tarifario` de `componentes-tarifarias`, `latitude` e `longitude` do SIGA). Um valor com mais casas do que o `decimal` declara derruba o arquivo, em vez de ser arredondado.
 
 ## Cortesia com o portal
 

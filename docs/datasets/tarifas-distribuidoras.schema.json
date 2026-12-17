@@ -1,7 +1,7 @@
 {
   "fonte": "aneel",
   "dataset": "tarifas-distribuidoras",
-  "gerado_em": "2026-12-17T11:04:59+00:00",
+  "gerado_em": "2026-12-17T12:24:54+00:00",
   "particoes": [],
   "colunas": [
     {
@@ -95,15 +95,15 @@
       ]
     },
     {
-      "nome": "tarifa_tusd",
+      "nome": "valor_tarifa_tusd",
       "tipos": [
-        "string"
+        "decimal128(18, 2)"
       ]
     },
     {
-      "nome": "tarifa_te",
+      "nome": "valor_tarifa_te",
       "tipos": [
-        "string"
+        "decimal128(18, 2)"
       ]
     }
   ],

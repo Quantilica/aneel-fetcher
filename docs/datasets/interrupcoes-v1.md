@@ -104,7 +104,7 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 - **`nivel_tensao` igual a 9999** aparece na amostra de 2025 e parece indicar nível não informado; confira com o dicionário oficial.
 - **Fato gerador em texto livre**, com variações de grafia entre anos (`INTERNO` e `INTERNA`).
 - **Tipos e falhas.** O Parquet é tipado (veja a tabela Variáveis). Um valor fora do formato do contrato derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem fica no rodapé do Parquet (`quantilica.cast_nulls`).
-- Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (o ZIP de 2017 por inteiro (3.474.016 linhas) e as primeiras 80 mil linhas de cada um dos de 2018 a 2025): nenhum valor falhou no cast.
+- Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (os ZIPs de 2017 (3.474.016 linhas) e de 2025 (19.424.656 linhas) por inteiro): nenhum valor falhou no cast.
 
 ## Exemplos
 

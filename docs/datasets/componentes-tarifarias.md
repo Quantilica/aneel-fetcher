@@ -14,7 +14,7 @@ dataset:
   formato_bruto: "um CSV por ano; separador ';', UTF-8, texto entre aspas, fim de linha CRLF, vírgula decimal (os arquivos de 2012 a 2026 conferidos em 2026-12-17 usam vírgula)"
   lake: {estado: so-bruto, particoes: [ano], chave: [], colunas: 17}
   unidades_de_medida:
-    componente_tarifario_valor: "conforme descricao_unidade (por exemplo, R$/MWh)"
+    valor_componente_tarifario: "conforme descricao_unidade (por exemplo, R$/MWh)"
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-12-17
@@ -46,7 +46,7 @@ Valores das componentes das tarifas homologadas das distribuidoras (TUSD, TE e e
 | Partições | `ano` |
 | Chave | — |
 | Colunas | 17 |
-| Unidades de medida | `componente_tarifario_valor`: conforme descricao_unidade (por exemplo, R$/MWh) |
+| Unidades de medida | `valor_componente_tarifario`: conforme descricao_unidade (por exemplo, R$/MWh) |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-12-17 |
@@ -84,34 +84,34 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 | `descricao_unidade` | `DscUnidade` | texto | Unidade do valor da componente tarifária (R$/MWh ou R$/kW). | — | — |
 | `sigla_agente_acessante` | `SigNomeAgenteAcessante` | texto | Agente acessante; Não se aplica quando não há. | — | — |
 | `descricao_componente_tarifario` | `DscComponenteTarifario` | texto | Componente tarifária (por exemplo TUSD, TE e seus encargos; 41 componentes em 2013). | — | — |
-| `componente_tarifario_valor` | `VlrComponenteTarifario` | texto | Valor da componente, na unidade de descricao_unidade, como texto com vírgula decimal. Mistura inteiros (0), decimais (0,02) e notação científica com vírgula (2,9999999999999999E-2, em cerca de 2% das linhas). | conforme descricao_unidade (por exemplo, R$/MWh) | — |
+| `valor_componente_tarifario` | `VlrComponenteTarifario` | número | Valor da componente, na unidade de descricao_unidade. A fonte mistura inteiros (0), decimais com até 17 casas (998,45000000000005) e notação científica com vírgula (2,9999999999999999E-2, em cerca de 2% das linhas), então a coluna é float64 e não decimal. | conforme descricao_unidade (por exemplo, R$/MWh) | — |
 
 ## No lake
 
 - Dataset `aneel/componentes-tarifarias`, partição `ano=` (do nome do arquivo).
 - O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/componentes-tarifarias.columns.toml`), com nomes descritivos em português.
-- Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `data_inicio_vigencia`, `data_fim_vigencia`.
-- As demais colunas (códigos, CNPJ, siglas, descrições e os números que o conversor ainda não lê) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
+- Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `data_inicio_vigencia`, `data_fim_vigencia`; medidas (`float64`): `valor_componente_tarifario`.
+- As demais colunas (códigos, CNPJ, siglas e descrições) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
 - Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`componentes-tarifarias.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
 
 ## Cuidados de uso
 
-- **`componente_tarifario_valor` é texto.** Mistura inteiros (`0`), decimais com vírgula (`0,02`) e notação científica com vírgula (`2,9999999999999999E-2`, cerca de 2% das linhas), e o conversor ainda não lê a última forma. Todos os arquivos conferidos em 2026-12-17 (2012 a 2026) usam vírgula, sem ponto; converta com `replace(componente_tarifario_valor, ',', '.')::DOUBLE`.
+- **`valor_componente_tarifario` é `float64`, não `decimal`.** A fonte mistura inteiros (`0`), decimais com vírgula de até 17 casas (`998,45000000000005`) e notação científica com vírgula (`2,9999999999999999E-2`, cerca de 2% das linhas), resíduo de ponto flutuante que um `decimal` com casas fixas recusaria. Todos os arquivos conferidos em 2026-12-17 usam vírgula, sem ponto. Compare com tolerância, não com igualdade exata.
 - **O ano da partição é o do arquivo**, não o ano de vigência: uma tarifa vigente de 2025 a 2026 aparece no arquivo em que a ANEEL a publicou.
 - **Valores repetidos** de uma resolução entre arquivos de anos vizinhos são possíveis; confira antes de somar.
 - **Tipos e falhas.** O Parquet é tipado (veja a tabela Variáveis). Um valor fora do formato do contrato derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem fica no rodapé do Parquet (`quantilica.cast_nulls`).
-- Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (o arquivo de 2013 por inteiro (733.654 linhas) e as primeiras 14 mil linhas de cada um dos de 2012, 2014, 2016, 2018, 2020, 2022, 2024, 2025 e 2026): nenhum valor falhou no cast.
+- Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (os arquivos de 2013 (733.654 linhas) e de 2026 (1.531.350 linhas) por inteiro): nenhum valor falhou no cast.
 
 ## Exemplos
 
-Valor médio da TUSD por classe em 2013 (cuidado com o separador decimal).
+Valor médio da TUSD por classe em 2013.
 
 ```python
 import duckdb
 
 duckdb.sql("""
     SELECT descricao_classe_consumidor AS classe,
-           round(avg(replace(componente_tarifario_valor, ',', '.')::DOUBLE), 2) AS media
+           round(avg(valor_componente_tarifario), 2) AS media
     FROM read_parquet('lake/aneel/componentes-tarifarias/**/*.parquet', hive_partitioning = true)
     WHERE ano = 2013 AND descricao_componente_tarifario LIKE 'TUSD%'
     GROUP BY 1 ORDER BY 2 DESC

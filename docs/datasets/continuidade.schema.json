@@ -1,7 +1,7 @@
 {
   "fonte": "aneel",
   "dataset": "continuidade",
-  "gerado_em": "2026-12-17T11:04:59+00:00",
+  "gerado_em": "2026-12-17T12:24:54+00:00",
   "particoes": [
     "decada"
   ],
@@ -55,11 +55,11 @@
       ]
     },
     {
-      "nome": "indice_enviado",
+      "nome": "valor_indice_enviado",
       "tipos": [
-        "string"
+        "decimal128(18, 2)"
       ]
     }
   ],
-  "arquivos": 1
+  "arquivos": 3
 }

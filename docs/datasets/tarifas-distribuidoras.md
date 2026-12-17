@@ -14,8 +14,8 @@ dataset:
   formato_bruto: "um CSV único (91 MB declarados), separador ';', UTF-8, texto entre aspas, fim de linha CRLF, substituído a cada geração"
   lake: {estado: so-bruto, particoes: [], chave: [], colunas: 17}
   unidades_de_medida:
-    tarifa_tusd: "conforme descricao_unidade (kW ou MWh)"
-    tarifa_te: "conforme descricao_unidade (kW ou MWh)"
+    valor_tarifa_tusd: "conforme descricao_unidade (R$/kW ou R$/MWh)"
+    valor_tarifa_te: "conforme descricao_unidade (R$/kW ou R$/MWh)"
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-12-17
@@ -47,7 +47,7 @@ Tarifas de aplicação (TUSD e TE) homologadas para as distribuidoras, por resol
 | Partições | — |
 | Chave | — |
 | Colunas | 17 |
-| Unidades de medida | `tarifa_tusd`: conforme descricao_unidade (kW ou MWh); `tarifa_te`: conforme descricao_unidade (kW ou MWh) |
+| Unidades de medida | `valor_tarifa_tusd`: conforme descricao_unidade (R$/kW ou R$/MWh); `valor_tarifa_te`: conforme descricao_unidade (R$/kW ou R$/MWh) |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-12-17 |
@@ -84,20 +84,20 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 | `descricao_posto_tarifario` | `NomPostoTarifario` | texto | Posto tarifário (por exemplo Ponta, Fora ponta, Intermediário); Não se aplica quando não há. | — | — |
 | `descricao_unidade` | `DscUnidadeTerciaria` | texto | Unidade do valor da tarifa: kW ou MWh. | — | — |
 | `sigla_agente_acessante` | `SigAgenteAcessante` | texto | Agente acessante; Não se aplica quando não há; vazio em poucas linhas. | — | — |
-| `tarifa_tusd` | `VlrTUSD` | texto | Tarifa de uso do sistema de distribuição (TUSD), na unidade de descricao_unidade, como texto com vírgula decimal; cerca de 2% dos valores vêm sem a parte inteira (,00). | conforme descricao_unidade (kW ou MWh) | — |
-| `tarifa_te` | `VlrTE` | texto | Tarifa de energia (TE), na unidade de descricao_unidade, como texto com vírgula decimal; cerca de 44% dos valores vêm como ,00 (sem parte inteira). | conforme descricao_unidade (kW ou MWh) | — |
+| `valor_tarifa_tusd` | `VlrTUSD` | decimal | Tarifa de uso do sistema de distribuição (TUSD), na unidade de descricao_unidade, com duas casas decimais; cerca de 2% dos valores vêm na fonte sem a parte inteira (,00) e poucos são negativos. | conforme descricao_unidade (R$/kW ou R$/MWh) | — |
+| `valor_tarifa_te` | `VlrTE` | decimal | Tarifa de energia (TE), na unidade de descricao_unidade, com duas casas decimais; cerca de 44% dos valores vêm na fonte sem a parte inteira (,xx) e poucos são negativos. | conforme descricao_unidade (R$/kW ou R$/MWh) | — |
 
 ## No lake
 
 - Dataset `aneel/tarifas-distribuidoras`, sem partição; guarda a versão vigente.
 - O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/tarifas-distribuidoras.columns.toml`), com nomes descritivos em português.
-- Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `data_inicio_vigencia`, `data_fim_vigencia`.
-- As demais colunas (códigos, CNPJ, siglas, descrições e os números que o conversor ainda não lê) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
+- Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `data_inicio_vigencia`, `data_fim_vigencia`; tarifas (`decimal(18,2)`): `valor_tarifa_tusd`, `valor_tarifa_te`.
+- As demais colunas (códigos, CNPJ, siglas e descrições) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
 - Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`tarifas-distribuidoras.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
 
 ## Cuidados de uso
 
-- **`tarifa_tusd` e `tarifa_te` são texto com vírgula decimal** (todas as linhas usam vírgula, nenhuma ponto). Cerca de 2% dos valores de `tarifa_tusd` e 44% dos de `tarifa_te` vêm como `,00`, sem parte inteira, forma que o conversor ainda não lê; converta com `replace(tarifa_tusd, ',', '.')::DOUBLE`.
+- **`valor_tarifa_tusd` e `valor_tarifa_te` são `decimal(18,2)`** (duas casas em todas as linhas; todas usam vírgula, nenhuma ponto). Cerca de 2% dos valores de `valor_tarifa_tusd` e 44% dos de `valor_tarifa_te` vêm sem parte inteira (`,00`, `,97`), que o conversor lê como 0,00 e 0,97; há também valores negativos (139 em TUSD e 2.726 em TE). A coluna `descricao_unidade` diz se o valor é por kW ou por MWh: não some tarifas de unidades diferentes.
 - **A mesma tarifa aparece em mais de uma base tarifária** (`descricao_base_tarifaria`); filtre a base antes de comparar.
 - **Compare com `componentes-tarifarias`** apenas depois de alinhar a resolução (`descricao_resolucao_homologatoria`).
 - **Tipos e falhas.** O Parquet é tipado (veja a tabela Variáveis). Um valor fora do formato do contrato derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem fica no rodapé do Parquet (`quantilica.cast_nulls`).
@@ -111,7 +111,7 @@ Maior TUSD em R$/MWh por distribuidora na vigência mais recente.
 import duckdb
 
 duckdb.sql("""
-    SELECT sigla_agente, max(replace(tarifa_tusd, ',', '.')::DOUBLE) AS tusd_max
+    SELECT sigla_agente, max(valor_tarifa_tusd) AS tusd_max
     FROM read_parquet('lake/aneel/tarifas-distribuidoras/*.parquet')
     WHERE descricao_unidade = 'MWh' AND data_fim_vigencia > current_date
     GROUP BY 1 ORDER BY 2 DESC LIMIT 10

@@ -16,7 +16,7 @@ dataset:
   unidades_de_medida:
     ano_indice: "ano"
     periodo_indice: "período"
-    indice_enviado: "conforme sigla_indicador"
+    valor_indice_enviado: "conforme sigla_indicador"
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-12-17
@@ -48,7 +48,7 @@ Atributos anuais dos conjuntos de unidades consumidoras (por exemplo, área e ex
 | Partições | — |
 | Chave | — |
 | Colunas | 9 |
-| Unidades de medida | `ano_indice`: ano; `periodo_indice`: período; `indice_enviado`: conforme sigla_indicador |
+| Unidades de medida | `ano_indice`: ano; `periodo_indice`: período; `valor_indice_enviado`: conforme sigla_indicador |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-12-17 |
@@ -78,20 +78,20 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 | `sigla_indicador` | `SigIndicador` | texto | Sigla do atributo do conjunto (22 siglas, por exemplo ERP, AREA, CMM, NUCTRU, PNIT, TSC); o significado está no dicionário oficial da ANEEL. | — | — |
 | `ano_indice` | `AnoIndice` | inteiro | Ano de referência do atributo. | ano | — |
 | `periodo_indice` | `NumPeriodoIndice` | inteiro | Período dentro do ano (de 1 a 4 nesta tabela). | período | — |
-| `indice_enviado` | `VlrIndiceEnviado` | texto | Valor do atributo enviado pela distribuidora, como texto com vírgula decimal; parte dos valores vem sem a parte inteira (,00). | conforme sigla_indicador | — |
+| `valor_indice_enviado` | `VlrIndiceEnviado` | decimal | Valor do atributo enviado pela distribuidora, com duas casas decimais; parte dos valores vem na fonte sem a parte inteira (,00). | conforme sigla_indicador | — |
 
 ## No lake
 
 - Dataset `aneel/continuidade-atributos`, sem partição; guarda a versão vigente.
 - O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/continuidade-atributos.columns.toml`), com nomes descritivos em português.
-- Colunas que não são texto: datas (`date`): `data_geracao_arquivo`; inteiros (`int32`): `ano_indice`, `periodo_indice`.
-- As demais colunas (códigos, CNPJ, siglas, descrições e os números que o conversor ainda não lê) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
+- Colunas que não são texto: datas (`date`): `data_geracao_arquivo`; inteiros (`int32`): `ano_indice`, `periodo_indice`; valores (`decimal(18,2)`): `valor_indice_enviado`.
+- As demais colunas (códigos, CNPJ, siglas e descrições) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
 - Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`continuidade-atributos.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
 
 ## Cuidados de uso
 
 - **`sigla_agente` pode vir vazio** em linhas cujo CNPJ é de outra unidade do mesmo grupo; junte por `cnpj` com cuidado.
-- **`indice_enviado` é texto com vírgula decimal.** Parte dos valores vem sem a parte inteira (`,00`), forma que o conversor ainda não lê; converta com `replace(indice_enviado, ',', '.')::DOUBLE`.
+- **`valor_indice_enviado` é `decimal(18,2)`.** Parte dos valores vem sem a parte inteira (`,00`, que é 0) e o conversor os lê; as unidades diferem por `sigla_indicador`, então filtre o indicador antes de agregar.
 - **Tipos e falhas.** O Parquet é tipado (veja a tabela Variáveis). Um valor fora do formato do contrato derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem fica no rodapé do Parquet (`quantilica.cast_nulls`).
 - Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (o arquivo por inteiro (788.456 linhas)): nenhum valor falhou no cast.
 

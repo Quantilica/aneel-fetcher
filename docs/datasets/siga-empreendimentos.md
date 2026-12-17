@@ -17,8 +17,8 @@ dataset:
     potencia_outorgada_kw: "kW"
     potencia_fiscalizada_kw: "kW"
     garantia_fisica_kw: "kW"
-    coordenada_norte: "graus"
-    coordenada_leste: "graus"
+    latitude: "graus"
+    longitude: "graus"
   dados_pessoais:
     - {coluna: descricao_proprietario_regime_participacao, categoria: "nome de titular (pode ser pessoa física)"}
   eras: []
@@ -51,7 +51,7 @@ Retrato diário dos empreendimentos de geração de energia elétrica outorgados
 | Partições | — |
 | Chave | — |
 | Colunas | 23 |
-| Unidades de medida | `potencia_outorgada_kw`: kW; `potencia_fiscalizada_kw`: kW; `garantia_fisica_kw`: kW; `coordenada_norte`: graus; `coordenada_leste`: graus |
+| Unidades de medida | `potencia_outorgada_kw`: kW; `potencia_fiscalizada_kw`: kW; `garantia_fisica_kw`: kW; `latitude`: graus; `longitude`: graus |
 | Dados pessoais | `descricao_proprietario_regime_participacao` (nome de titular (pode ser pessoa física)) |
 | Eras | nenhuma |
 | Revisado em | 2026-12-17 |
@@ -85,12 +85,12 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 | `descricao_tipo_outorga` | `DscTipoOutorga` | texto | Tipo de outorga: Autorização, Concessão ou Registro. | — | — |
 | `nome_fonte_combustivel` | `NomFonteCombustivel` | texto | Nome da fonte de combustível. | — | — |
 | `data_entrada_operacao` | `DatEntradaOperacao` | data | Data de entrada em operação do empreendimento; a fonte usa 1900-01-03 como valor sem data real em parte das linhas. | — | — |
-| `potencia_outorgada_kw` | `MdaPotenciaOutorgadaKw` | texto | Potência outorgada, em kW, como texto com vírgula decimal (poucas linhas vêm sem a parte inteira). | kW | — |
+| `potencia_outorgada_kw` | `MdaPotenciaOutorgadaKw` | decimal | Potência outorgada, em kW, com duas casas decimais (poucas linhas vêm na fonte sem a parte inteira). | kW | — |
 | `potencia_fiscalizada_kw` | `MdaPotenciaFiscalizadaKw` | número | Potência fiscalizada, em kW; a fonte publica valores inteiros. | kW | — |
-| `garantia_fisica_kw` | `MdaGarantiaFisicaKw` | texto | Garantia física, em kW, como texto com vírgula decimal; a maior parte das linhas vem como ,00 (sem parte inteira). | kW | — |
+| `garantia_fisica_kw` | `MdaGarantiaFisicaKw` | decimal | Garantia física, em kW, com duas casas decimais; a maior parte das linhas vem na fonte como ,00 (zero, sem parte inteira). | kW | — |
 | `e_geracao_qualificada` | `IdcGeracaoQualificada` | lógico | Verdadeiro quando a geração é qualificada (Sim na fonte) e falso quando não é (Não); vazio na maior parte das linhas. | — | — |
-| `coordenada_norte` | `NumCoordNEmpreendimento` | texto | Coordenada norte (latitude) do empreendimento, em graus decimais, como texto com vírgula decimal. | graus | — |
-| `coordenada_leste` | `NumCoordEEmpreendimento` | texto | Coordenada leste (longitude) do empreendimento, em graus decimais, como texto com vírgula decimal. | graus | — |
+| `latitude` | `NumCoordNEmpreendimento` | número | Latitude do empreendimento, em graus decimais (a fonte a chama de coordenada norte); cerca de 2% das linhas trazem 0 em latitude e longitude, que a fonte usa para coordenada ausente, e a coluna as mantém como vieram. | graus | — |
+| `longitude` | `NumCoordEEmpreendimento` | número | Longitude do empreendimento, em graus decimais (a fonte a chama de coordenada leste); vale 0 junto com a latitude 0 em cerca de 2% das linhas, que a fonte usa para coordenada ausente. | graus | — |
 | `data_inicio_vigencia_outorga` | `DatInicioVigencia` | data | Início da vigência da outorga; vazio na maior parte das linhas. | — | — |
 | `data_fim_vigencia_outorga` | `DatFimVigencia` | data | Fim da vigência da outorga; vazio na maior parte das linhas. | — | — |
 | `descricao_proprietario_regime_participacao` | `DscPropriRegimePariticipacao` | texto | Titular(es) e regime de participação, em texto livre (por exemplo, 100% para <razão social> (APE)); pode citar pessoa física. | — | — |
@@ -101,14 +101,15 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 
 - Dataset `aneel/siga-empreendimentos`, sem partição; o lake guarda o retrato vigente (os anteriores ficam no bruto).
 - O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/siga-empreendimentos.columns.toml`), com nomes descritivos em português; os nomes com erro de grafia da fonte (`DscMuninicpios`, `DscPropriRegimePariticipacao`) ficam só no `nome_na_fonte`.
-- Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `data_entrada_operacao`, `data_inicio_vigencia_outorga`, `data_fim_vigencia_outorga`; medidas (`float64`): `potencia_fiscalizada_kw`; indicadores lógicos (`bool`): `e_geracao_qualificada`.
-- As demais colunas (códigos, siglas, descrições e os números que o conversor ainda não lê: `potencia_outorgada_kw`, `garantia_fisica_kw` e as coordenadas) são `string`; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
+- Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `data_entrada_operacao`, `data_inicio_vigencia_outorga`, `data_fim_vigencia_outorga`; medidas (`float64`): `potencia_fiscalizada_kw`, `latitude`, `longitude`; valores (`decimal(18,2)`): `potencia_outorgada_kw`, `garantia_fisica_kw`; indicadores lógicos (`bool`): `e_geracao_qualificada`.
+- As demais colunas (códigos, siglas e descrições) são `string`; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
 - Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`siga-empreendimentos.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
 
 ## Cuidados de uso
 
 - **Retrato do dia**: para série histórica, junte os retratos do bruto pelo carimbo `@AAAAMMDD`.
-- **Números que ficam texto.** `potencia_outorgada_kw`, `garantia_fisica_kw`, `coordenada_norte` e `coordenada_leste` são `string` com vírgula decimal, porque a fonte publica valores sem parte inteira (`,00`; a garantia física vem assim na maior parte das linhas) e o conversor ainda não os lê. `potencia_fiscalizada_kw` é `float64` (a fonte publica inteiros). Converta o texto com `replace(coluna, ',', '.')::DOUBLE`.
+- **Números sem parte inteira.** A fonte publica `potencia_outorgada_kw` e `garantia_fisica_kw` (a garantia física vem como `,00` na maior parte das linhas) e as coordenadas (`,00000000` em cerca de 2% das linhas) sem a parte inteira; o conversor as lê. `potencia_outorgada_kw` e `garantia_fisica_kw` são `decimal(18,2)`, `latitude` e `longitude` são `float64` (oito casas) e `potencia_fiscalizada_kw` é `float64` (a fonte publica inteiros).
+- **Coordenada ausente vem como 0.** Em 499 linhas (cerca de 2%) `latitude` e `longitude` valem os dois 0, que a fonte usa para coordenada não informada (o ponto cairia no Atlântico). O lake as mantém como vieram; filtre `latitude <> 0 OR longitude <> 0` antes de mapear.
 - **Titular em texto livre** (`descricao_proprietario_regime_participacao`): pode citar pessoa física; o fetcher espelha o texto sem tratamento.
 - **Alguns `codigo_ceg` se repetem** (24.767 linhas para 24.763 códigos distintos); não conte linhas como usinas sem deduplicar por `codigo_ceg`.
 - **`data_entrada_operacao` com `1900-01-03`**: trate como valor ausente.
@@ -123,7 +124,7 @@ Potência outorgada em operação por tipo de geração (em MW).
 import duckdb
 
 duckdb.sql("""
-    SELECT sigla_tipo_geracao AS tipo, round(sum(replace(potencia_outorgada_kw, ',', '.')::DOUBLE) / 1000, 0) AS mw
+    SELECT sigla_tipo_geracao AS tipo, round(sum(potencia_outorgada_kw) / 1000, 0) AS mw
     FROM read_parquet('lake/aneel/siga-empreendimentos/*.parquet')
     WHERE descricao_fase_usina = 'Operação'
     GROUP BY 1 ORDER BY 2 DESC

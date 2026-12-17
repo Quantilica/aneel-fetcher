@@ -1,7 +1,7 @@
 {
   "fonte": "aneel",
   "dataset": "bandeiras-acionamento",
-  "gerado_em": "2026-12-17T11:04:59+00:00",
+  "gerado_em": "2026-12-17T12:24:54+00:00",
   "particoes": [],
   "colunas": [
     {
@@ -23,9 +23,9 @@
       ]
     },
     {
-      "nome": "adicional_bandeira",
+      "nome": "valor_adicional_bandeira",
       "tipos": [
-        "string"
+        "decimal128(18, 2)"
       ]
     }
   ],
