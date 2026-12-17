@@ -2,10 +2,6 @@
 
 from __future__ import annotations
 
-import csv
-import io
-import re
-import unicodedata
 from pathlib import Path
 
 import pytest
@@ -16,11 +12,9 @@ pytest.importorskip("yaml")
 
 from quantilica.core import docs  # noqa: E402
 
-from aneel_fetcher.lake import converter  # noqa: E402
+from aneel_fetcher.lake import contrato, converter  # noqa: E402
 
 DOCS = Path(__file__).parents[1] / "docs"
-RAW = Path(__file__).parent / "fixtures" / "raw"
-
 FIXTURE_OF = {
     "continuidade": "continuidade.csv",
     "continuidade-limite": "continuidade-limite.csv",
@@ -40,20 +34,13 @@ def test_documentacao_dos_dados() -> None:
     docs.assert_fetcher_docs(DOCS, converter.datasets(), converter.source_id)
 
 
-def _normalized(name: str) -> str:
-    text = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
-    return re.sub(r"[^0-9a-zA-Z]+", "_", text).strip("_").lower()
-
-
 @pytest.mark.parametrize("dataset", sorted(FIXTURE_OF))
-def test_dicionario_cobre_exatamente_as_colunas_da_fonte(dataset: str) -> None:
-    """Todas as colunas do CSV da fonte estão no dicionário, e só elas."""
-    text = (RAW / FIXTURE_OF[dataset]).read_bytes().decode("utf-8-sig")
-    header = next(csv.reader(io.StringIO(text, newline=""), delimiter=";"))
+def test_dicionario_cobre_exatamente_as_colunas_do_contrato(dataset: str) -> None:
+    """Todas as colunas do contrato estão no dicionário, e só elas."""
     page = (DOCS / "datasets" / f"{dataset}.md").read_text(encoding="utf-8")
     documented = docs.parse_variables_table(page)
     assert documented is not None
-    assert list(documented) == [_normalized(c) for c in header]
+    assert list(documented) == [f.name for f in contrato(dataset).fields]
 
 
 def test_todo_dataset_do_conversor_tem_fixture() -> None:

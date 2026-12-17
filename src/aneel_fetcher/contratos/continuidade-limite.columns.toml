@@ -1,0 +1,65 @@
+# Contrato de colunas do dataset aneel/continuidade-limite.
+# Lido por aneel_fetcher.lake.contrato(); descreve o CSV do portal de dados abertos da ANEEL
+# (ponto e vírgula, UTF-8, datas AAAA-MM-DD, vírgula decimal) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "continuidade-limite"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_geracao_arquivo"
+nome_na_fonte = ["DatGeracaoConjuntoDados"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+descricao = "Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência."
+
+[[coluna]]
+nome = "sigla_agente"
+nome_na_fonte = ["SigAgente"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla da distribuidora, como a fonte publica (em vários arquivos preenchida com espaços à direita até 20 caracteres; o lake não os apara)."
+
+[[coluna]]
+nome = "cnpj"
+nome_na_fonte = ["NumCNPJ"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "CNPJ da distribuidora, 14 dígitos com zero à esquerda, sem máscara."
+
+[[coluna]]
+nome = "codigo_conjunto"
+nome_na_fonte = ["IdeConjUndConsumidoras"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Identificador do conjunto de unidades consumidoras."
+
+[[coluna]]
+nome = "nome_conjunto"
+nome_na_fonte = ["DscConjUndConsumidoras"]
+tipo = "string"
+descricao = "Nome do conjunto de unidades consumidoras."
+
+[[coluna]]
+nome = "sigla_indicador"
+nome_na_fonte = ["SigIndicador"]
+tipo = "string"
+descricao = "Sigla do indicador a que o limite se aplica: DEC ou FEC."
+
+[[coluna]]
+nome = "ano_limite_qualidade"
+nome_na_fonte = ["AnoLimiteQualidade"]
+tipo = "int32"
+chave_cruzamento = true
+unidade = "ano"
+descricao = "Ano a que o limite se aplica; vai até anos futuros (2032 na versão de 2026-12-05)."
+
+# Fica texto: o conversor ainda não lê decimal sem parte inteira (',00', ',5'), que a fonte
+# publica em parte das linhas. Quando o aceitar, esta coluna passa a decimal e ganha o nome valor_*.
+[[coluna]]
+nome = "limite_indicador"
+nome_na_fonte = ["VlrLimite"]
+tipo = "string"
+descricao = "Valor do limite, como texto com vírgula decimal (em geral inteiro com dois zeros, como 8,00; poucas linhas vêm sem a parte inteira)."

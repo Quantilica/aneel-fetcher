@@ -1,0 +1,72 @@
+# Contrato de colunas do dataset aneel/continuidade-atributos.
+# Lido por aneel_fetcher.lake.contrato(); descreve o CSV do portal de dados abertos da ANEEL
+# (ponto e vírgula, UTF-8, datas AAAA-MM-DD, vírgula decimal) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "continuidade-atributos"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_geracao_arquivo"
+nome_na_fonte = ["DatGeracaoConjuntoDados"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+descricao = "Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência."
+
+[[coluna]]
+nome = "sigla_agente"
+nome_na_fonte = ["SigAgente"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla da distribuidora, como a fonte publica (em vários arquivos preenchida com espaços à direita até 20 caracteres; o lake não os apara). Vazia em algumas linhas, cujo CNPJ é de outra unidade do mesmo grupo."
+
+[[coluna]]
+nome = "cnpj"
+nome_na_fonte = ["NumCNPJ"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "CNPJ da distribuidora, 14 dígitos com zero à esquerda, sem máscara. Vazio em poucas linhas."
+
+[[coluna]]
+nome = "codigo_conjunto"
+nome_na_fonte = ["IdeConjUndConsumidoras"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Identificador do conjunto de unidades consumidoras."
+
+[[coluna]]
+nome = "nome_conjunto"
+nome_na_fonte = ["DscConjUndConsumidoras"]
+tipo = "string"
+descricao = "Nome do conjunto de unidades consumidoras."
+
+[[coluna]]
+nome = "sigla_indicador"
+nome_na_fonte = ["SigIndicador"]
+tipo = "string"
+descricao = "Sigla do atributo do conjunto (22 siglas, por exemplo ERP, AREA, CMM, NUCTRU, PNIT, TSC); o significado está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "ano_indice"
+nome_na_fonte = ["AnoIndice"]
+tipo = "int32"
+obrigatoria = true
+unidade = "ano"
+descricao = "Ano de referência do atributo."
+
+[[coluna]]
+nome = "periodo_indice"
+nome_na_fonte = ["NumPeriodoIndice"]
+tipo = "int32"
+unidade = "período"
+descricao = "Período dentro do ano (de 1 a 4 nesta tabela)."
+
+# Fica texto: o conversor ainda não lê decimal sem parte inteira (',00', ',5'), que a fonte
+# publica em parte das linhas. Quando o aceitar, esta coluna passa a decimal e ganha o nome valor_*.
+[[coluna]]
+nome = "indice_enviado"
+nome_na_fonte = ["VlrIndiceEnviado"]
+tipo = "string"
+descricao = "Valor do atributo enviado pela distribuidora, como texto com vírgula decimal; parte dos valores vem sem a parte inteira (,00)."

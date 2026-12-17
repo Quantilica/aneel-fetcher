@@ -1,0 +1,45 @@
+# Contrato de colunas do dataset aneel/bandeiras-adicional.
+# Lido por aneel_fetcher.lake.contrato(); descreve o CSV do portal de dados abertos da ANEEL
+# (ponto e vírgula, UTF-8, datas AAAA-MM-DD, vírgula decimal) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "bandeiras-adicional"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_geracao_arquivo"
+nome_na_fonte = ["DatGeracaoConjuntoDados"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+descricao = "Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência."
+
+[[coluna]]
+nome = "descricao_resolucao"
+nome_na_fonte = ["DscResolucao"]
+tipo = "string"
+descricao = "Resolução homologatória que fixou o adicional (por exemplo, REH nº 1.859/2015)."
+
+[[coluna]]
+nome = "data_vigencia"
+nome_na_fonte = ["DatVigencia"]
+tipo = "date"
+formato = "ymd"
+chave_cruzamento = true
+descricao = "Data de início da vigência do adicional."
+
+[[coluna]]
+nome = "nome_bandeira_acionada"
+nome_na_fonte = ["NomBandeiraAcionada"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Bandeira tarifária a que o adicional se refere."
+
+[[coluna]]
+nome = "valor_adicional_bandeira"
+nome_na_fonte = ["VlrAdicionalBandeiraRSMWh"]
+tipo = "decimal(18,2)"
+separador_decimal = ","
+unidade = "R$/MWh"
+descricao = "Adicional da bandeira, em R$ por MWh, com duas casas decimais."

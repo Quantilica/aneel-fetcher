@@ -1,0 +1,179 @@
+# Contrato de colunas do dataset aneel/interrupcoes-v2.
+# Lido por aneel_fetcher.lake.contrato(); descreve o CSV do portal de dados abertos da ANEEL
+# (ponto e vírgula, UTF-8, datas AAAA-MM-DD, vírgula decimal) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "interrupcoes-v2"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_geracao_arquivo"
+nome_na_fonte = ["DatGeracaoConjuntoDados"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+descricao = "Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência."
+
+[[coluna]]
+nome = "cnpj"
+nome_na_fonte = ["NumCNPJDistribuidora"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "CNPJ da distribuidora, 14 dígitos com zero à esquerda, sem máscara."
+
+[[coluna]]
+nome = "nome_agente"
+nome_na_fonte = ["NomAgente"]
+tipo = "string"
+descricao = "Nome (razão social) da distribuidora."
+
+[[coluna]]
+nome = "sigla_agente"
+nome_na_fonte = ["SigAgente"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla da distribuidora, como a fonte publica (em vários arquivos preenchida com espaços à direita até 20 caracteres; o lake não os apara)."
+
+[[coluna]]
+nome = "codigo_municipio_ibge"
+nome_na_fonte = ["CodMunicipioIBGE"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código IBGE do município (7 dígitos)."
+
+[[coluna]]
+nome = "codigo_interrupcao"
+nome_na_fonte = ["CodInterrupcao"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Código da interrupção, chave desta era (por exemplo 691266503_055 ou 2026-12220-1)."
+
+[[coluna]]
+nome = "codigo_evento"
+nome_na_fonte = ["CodEvento"]
+tipo = "string"
+descricao = "Código do evento, texto livre (inclui NA e N/A); vazio em parte das linhas."
+
+[[coluna]]
+nome = "codigo_ocorrencia"
+nome_na_fonte = ["CodOcorrencia"]
+tipo = "string"
+descricao = "Código da ocorrência; mistura números, letras (M, P) e valores em notação científica (2,02642E+13) que a distribuidora enviou desfigurados."
+
+[[coluna]]
+nome = "codigo_conjunto"
+nome_na_fonte = ["CodConjUnidadeConsumidora"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código do conjunto de unidades consumidoras."
+
+[[coluna]]
+nome = "nome_conjunto"
+nome_na_fonte = ["DscConjuntoUnidadeConsumidora"]
+tipo = "string"
+descricao = "Nome do conjunto de unidades consumidoras."
+
+[[coluna]]
+nome = "codigo_alimentador"
+nome_na_fonte = ["CodAlimentador"]
+tipo = "string"
+descricao = "Código do alimentador, texto que mistura números e códigos (1, 01C1)."
+
+[[coluna]]
+nome = "codigo_subestacao"
+nome_na_fonte = ["CodSubestacao"]
+tipo = "string"
+descricao = "Código da subestação; vazio em parte das linhas."
+
+[[coluna]]
+nome = "ano"
+nome_na_fonte = ["AnoCompetencia"]
+tipo = "int32"
+unidade = "ano"
+descricao = "Ano de competência; é o mesmo valor da partição ano (o arquivo é por ano), por isso não é gravado dentro do Parquet."
+
+[[coluna]]
+nome = "mes"
+nome_na_fonte = ["MesCompetencia"]
+tipo = "int32"
+unidade = "mês"
+descricao = "Mês de competência (1 a 12)."
+
+[[coluna]]
+nome = "descricao_localizacao"
+nome_na_fonte = ["DscLocalizacaoInterrupcao"]
+tipo = "string"
+descricao = "Localização da interrupção: Área Urbana ou Área Rural."
+
+[[coluna]]
+nome = "descricao_motivo_expurgo"
+nome_na_fonte = ["DscMotivoExpurgo"]
+tipo = "string"
+descricao = "Motivo de expurgo da interrupção do cálculo dos indicadores (por exemplo, Não houve Expurgo)."
+
+[[coluna]]
+nome = "data_hora_inicio_interrupcao"
+nome_na_fonte = ["DatInicioInterrupcao"]
+tipo = "timestamp"
+formato = "iso"
+descricao = "Data e hora de início da interrupção, sem fuso, no horário local da distribuidora; vazia em cerca de 0,2% das linhas."
+
+[[coluna]]
+nome = "data_hora_fim_interrupcao"
+nome_na_fonte = ["DatFimInterrupcao"]
+tipo = "timestamp"
+formato = "iso"
+descricao = "Data e hora de fim da interrupção, sem fuso, no horário local da distribuidora; vazia em cerca de 0,2% das linhas."
+
+[[coluna]]
+nome = "descricao_fato_gerador_origem"
+nome_na_fonte = ["DscFatoGeradorOrigem"]
+tipo = "string"
+descricao = "Origem do fato gerador: Interna ou Externa."
+
+[[coluna]]
+nome = "descricao_fato_gerador_tipo"
+nome_na_fonte = ["DscFatoGeradorTipo"]
+tipo = "string"
+descricao = "Tipo do fato gerador: Programada ou Não Programada."
+
+[[coluna]]
+nome = "descricao_fato_gerador_causa"
+nome_na_fonte = ["DscFatoGeradorCausa"]
+tipo = "string"
+descricao = "Causa do fato gerador (por exemplo Próprias do Sistema, Meio Ambiente, Terceiros)."
+
+[[coluna]]
+nome = "descricao_fato_gerador_detalhe"
+nome_na_fonte = ["DscFatoGeradorDetalhe"]
+tipo = "string"
+descricao = "Detalhe do fato gerador (por exemplo Falha de material ou equipamento, Vento)."
+
+[[coluna]]
+nome = "nivel_tensao"
+nome_na_fonte = ["NumNivelTensao"]
+tipo = "int32"
+unidade = "V"
+descricao = "Nível de tensão da rede, em volts; vazio em cerca de 6% das linhas."
+
+[[coluna]]
+nome = "quantidade_consumidores_afetados"
+nome_na_fonte = ["QtdConsumidoresAfetados"]
+tipo = "int32"
+unidade = "consumidores"
+descricao = "Quantidade de consumidores afetados pela interrupção."
+
+[[coluna]]
+nome = "quantidade_consumidores_ativos"
+nome_na_fonte = ["QtdConsumidoresAtivos"]
+tipo = "int32"
+unidade = "consumidores"
+descricao = "Quantidade de consumidores ativos do conjunto."
+
+[[coluna]]
+nome = "descricao_tipo_elemento_interrompido"
+nome_na_fonte = ["DscTipoElementoInterrompido"]
+tipo = "string"
+descricao = "Tipo do elemento interrompido (por exemplo Transformador, Chave Fusível, Religador)."

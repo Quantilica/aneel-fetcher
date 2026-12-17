@@ -9,8 +9,6 @@ from __future__ import annotations
 
 import csv
 import io
-import re
-import unicodedata
 import zipfile
 from pathlib import Path
 
@@ -21,7 +19,7 @@ pytest.importorskip("quantilica.analytics.lake")
 
 from quantilica.analytics.lake import check_dataset  # noqa: E402
 
-from aneel_fetcher.lake import PARTITION_TYPES, SPECS, converter  # noqa: E402
+from aneel_fetcher.lake import PARTITION_TYPES, SPECS, contrato, converter  # noqa: E402
 
 RAW = Path(__file__).parent / "fixtures" / "raw"
 
@@ -96,12 +94,6 @@ CASES: dict[str, tuple[str, str, bool, str]] = {
 }
 
 
-def norm(name: str) -> str:
-    """Nome de coluna como o lake o grava (ASCII, minúsculo)."""
-    text = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
-    return re.sub(r"[^0-9a-zA-Z]+", "_", text).strip("_").lower()
-
-
 def stage(raw: Path, dataset: str, fixture: str, name: str, zipped: bool) -> Path:
     """Grava um bruto de fixture na pasta do dataset (zipado como a fonte entrega)."""
     folder = raw / dataset
@@ -148,7 +140,12 @@ def test_conversor_sem_bruto_nao_faz_nada(tmp_path: Path) -> None:
 def test_lake_espelha_o_bruto_sem_perder_coluna_nem_valor(
     dataset: str, tmp_path: Path
 ) -> None:
-    """Fidelidade: lake = bruto (colunas, linhas e textos), mais a partição."""
+    """Fidelidade: cada coluna do bruto tem uma do contrato e nenhum valor se perde.
+
+    As de texto saem iguais ao bruto (o campo vazio vira nulo), as tipadas têm nulo
+    só onde o bruto é vazio. A coluna que é a própria partição (``ano``) não é
+    gravada no Parquet.
+    """
     fixture, name, zipped, particao = CASES[dataset]
     raw, lake = tmp_path / "raw", tmp_path / "lake"
     stage(raw, dataset, fixture, name, zipped)
@@ -159,11 +156,20 @@ def test_lake_espelha_o_bruto_sem_perder_coluna_nem_valor(
     assert (result.converted, result.skipped) == (1, 0)
     header, rows = source_rows(fixture)
     frame = lake_frame(lake, dataset)
-    assert frame.columns == [norm(c) for c in header]  # nenhuma coluna descartada
+    campos = contrato(dataset).fields
+    assert len(campos) == len(header)  # um campo do contrato por coluna do bruto
+    particoes = set(SPECS[dataset].partition_keys)
+    assert frame.columns == [f.name for f in campos if f.name not in particoes]
     assert frame.height == len(rows)  # a contagem de linhas bate com o bruto
-    assert all(dtype == pl.String for dtype in frame.dtypes)  # nada tipado
-    obtido = [tuple(v or "" for v in row) for row in frame.rows()]
-    assert obtido == [tuple(row) for row in rows]
+    for posicao, campo in enumerate(campos):
+        if campo.name in particoes:
+            continue
+        origem = [linha[posicao] or None for linha in rows]
+        if campo.tipo == "string":
+            assert frame[campo.name].to_list() == origem, campo.name
+        else:
+            nulos = [valor is None for valor in origem]
+            assert frame[campo.name].is_null().to_list() == nulos, campo.name
     if particao:
         assert (lake / "aneel" / dataset / particao).is_dir()
     assert check_dataset(lake / "aneel" / dataset) == []
@@ -174,9 +180,10 @@ def test_zeros_a_esquerda_e_espacos_chegam_intactos(tmp_path: Path) -> None:
     stage(raw, "continuidade", *CASES["continuidade"][:3])
     converter.convert(raw, lake)
     frame = lake_frame(lake, "continuidade")
-    assert frame["numcnpj"][0] == "04355657000122"  # o Parquet da fonte perderia o 0
-    assert frame["sigagente"][0] == "CEAM                "
-    assert any(v.startswith(",") for v in frame["vlrindiceenviado"].to_list() if v)
+    assert frame["cnpj"][0] == "04355657000122"  # o Parquet da fonte perderia o 0
+    assert frame["sigla_agente"][0] == "CEAM                "
+    # O decimal sem parte inteira (,64) fica texto: o conversor ainda não o lê.
+    assert any(v.startswith(",") for v in frame["indice_enviado"].to_list() if v)
 
 
 def test_eras_das_interrupcoes_sao_datasets_com_esquemas_diferentes(
@@ -210,12 +217,15 @@ def test_eras_das_interrupcoes_sao_datasets_com_esquemas_diferentes(
     assert result.errors == []
     assert result.converted == 3
     v1, v2 = lake_frame(lake, "interrupcoes-v1"), lake_frame(lake, "interrupcoes-v2")
-    assert len(v1.columns) == 18  # 2017 e 2025 têm o mesmo esquema
-    assert len(v2.columns) == 26  # a chave nova e os dois dicionários de 2026
+    assert len(v1.columns) == 17  # 18 do bruto, menos o ano (a partição)
+    assert len(v2.columns) == 25  # 26 do bruto, menos o ano (a partição)
+    assert "codigo_interrupcao" in v1.columns and "codigo_interrupcao" in v2.columns
+    assert "quantidade_consumidores_conjunto" in v1.columns
+    assert "quantidade_consumidores_conjunto" not in v2.columns
     assert (
-        "numordeminterrupcao" in v1.columns and "numordeminterrupcao" not in v2.columns
+        "descricao_localizacao" in v2.columns
+        and "descricao_localizacao" not in v1.columns
     )
-    assert "codinterrupcao" in v2.columns and "codinterrupcao" not in v1.columns
     assert sorted(
         p.name for p in (lake / "aneel" / "interrupcoes-v1").glob("ano=*")
     ) == [
@@ -253,7 +263,9 @@ def test_csv_em_latin1_preserva_os_acentos(tmp_path: Path) -> None:
     result = converter.convert(raw, lake)
     assert result.errors == []
     frame = lake_frame(lake, "componentes-tarifarias")
-    assert frame["dscresolucaohomologatoria"][0].startswith("RESOLUÇÃO HOMOLOGATÓRIA")
+    assert frame["descricao_resolucao_homologatoria"][0].startswith(
+        "RESOLUÇÃO HOMOLOGATÓRIA"
+    )
 
 
 def test_segunda_conversao_pula_o_que_nao_mudou(tmp_path: Path) -> None:

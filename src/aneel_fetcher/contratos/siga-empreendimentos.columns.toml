@@ -1,0 +1,165 @@
+# Contrato de colunas do dataset aneel/siga-empreendimentos.
+# Lido por aneel_fetcher.lake.contrato(); descreve o CSV do portal de dados abertos da ANEEL
+# (ponto e vírgula, UTF-8, datas AAAA-MM-DD, vírgula decimal) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "siga-empreendimentos"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_geracao_arquivo"
+nome_na_fonte = ["DatGeracaoConjuntoDados"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+descricao = "Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência."
+
+[[coluna]]
+nome = "nome_empreendimento"
+nome_na_fonte = ["NomEmpreendimento"]
+tipo = "string"
+descricao = "Nome do empreendimento de geração."
+
+[[coluna]]
+nome = "codigo_nucleo_ceg"
+nome_na_fonte = ["IdeNucleoCEG"]
+tipo = "string"
+descricao = "Identificador do núcleo do CEG (seis dígitos, com zeros à esquerda)."
+
+[[coluna]]
+nome = "codigo_ceg"
+nome_na_fonte = ["CodCEG"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Código Único de Empreendimentos de Geração (CEG), por exemplo PCH.PH.MG.000008-6.1; alguns códigos se repetem."
+
+[[coluna]]
+nome = "sigla_uf"
+nome_na_fonte = ["SigUFPrincipal"]
+tipo = "string"
+descricao = "Sigla da unidade da federação principal do empreendimento."
+
+[[coluna]]
+nome = "sigla_tipo_geracao"
+nome_na_fonte = ["SigTipoGeracao"]
+tipo = "string"
+descricao = "Tipo de geração (CGH, EOL, PCH, UFV, UHE, UTE, UTN)."
+
+[[coluna]]
+nome = "descricao_fase_usina"
+nome_na_fonte = ["DscFaseUsina"]
+tipo = "string"
+descricao = "Fase da usina: Operação, Construção ou Construção não iniciada."
+
+[[coluna]]
+nome = "descricao_origem_combustivel"
+nome_na_fonte = ["DscOrigemCombustivel"]
+tipo = "string"
+descricao = "Origem do combustível (por exemplo Hídrica, Solar, Eólica, Fóssil)."
+
+[[coluna]]
+nome = "descricao_fonte_combustivel"
+nome_na_fonte = ["DscFonteCombustivel"]
+tipo = "string"
+descricao = "Fonte do combustível (por exemplo Potencial hidráulico, Radiação solar)."
+
+[[coluna]]
+nome = "descricao_tipo_outorga"
+nome_na_fonte = ["DscTipoOutorga"]
+tipo = "string"
+descricao = "Tipo de outorga: Autorização, Concessão ou Registro."
+
+[[coluna]]
+nome = "nome_fonte_combustivel"
+nome_na_fonte = ["NomFonteCombustivel"]
+tipo = "string"
+descricao = "Nome da fonte de combustível."
+
+[[coluna]]
+nome = "data_entrada_operacao"
+nome_na_fonte = ["DatEntradaOperacao"]
+tipo = "date"
+formato = "ymd"
+descricao = "Data de entrada em operação do empreendimento; a fonte usa 1900-01-03 como valor sem data real em parte das linhas."
+
+# Fica texto: o conversor ainda não lê decimal sem parte inteira (',5'), que a fonte publica em
+# poucas linhas. Quando o aceitar, esta coluna passa a decimal.
+[[coluna]]
+nome = "potencia_outorgada_kw"
+nome_na_fonte = ["MdaPotenciaOutorgadaKw"]
+tipo = "string"
+descricao = "Potência outorgada, em kW, como texto com vírgula decimal (poucas linhas vêm sem a parte inteira)."
+
+[[coluna]]
+nome = "potencia_fiscalizada_kw"
+nome_na_fonte = ["MdaPotenciaFiscalizadaKw"]
+tipo = "float64"
+separador_decimal = ","
+unidade = "kW"
+descricao = "Potência fiscalizada, em kW; a fonte publica valores inteiros."
+
+# Fica texto: o conversor ainda não lê decimal sem parte inteira (',00', ',5'), que a fonte
+# publica em parte das linhas. Quando o aceitar, esta coluna passa a decimal e ganha o nome valor_*.
+[[coluna]]
+nome = "garantia_fisica_kw"
+nome_na_fonte = ["MdaGarantiaFisicaKw"]
+tipo = "string"
+descricao = "Garantia física, em kW, como texto com vírgula decimal; a maior parte das linhas vem como ,00 (sem parte inteira)."
+
+[[coluna]]
+nome = "e_geracao_qualificada"
+nome_na_fonte = ["IdcGeracaoQualificada"]
+tipo = "bool"
+verdadeiro = ["Sim"]
+falso = ["Não"]
+descricao = "Verdadeiro quando a geração é qualificada (Sim na fonte) e falso quando não é (Não); vazio na maior parte das linhas."
+
+# Fica texto: o conversor ainda não lê decimal sem parte inteira (,00000000), que a fonte publica em
+# cerca de 2% das linhas. Quando o aceitar, esta coluna passa a latitude (float64).
+[[coluna]]
+nome = "coordenada_norte"
+nome_na_fonte = ["NumCoordNEmpreendimento"]
+tipo = "string"
+descricao = "Coordenada norte (latitude) do empreendimento, em graus decimais, como texto com vírgula decimal."
+
+# Fica texto: o conversor ainda não lê decimal sem parte inteira (,00000000), que a fonte publica em
+# cerca de 2% das linhas. Quando o aceitar, esta coluna passa a longitude (float64).
+[[coluna]]
+nome = "coordenada_leste"
+nome_na_fonte = ["NumCoordEEmpreendimento"]
+tipo = "string"
+descricao = "Coordenada leste (longitude) do empreendimento, em graus decimais, como texto com vírgula decimal."
+
+[[coluna]]
+nome = "data_inicio_vigencia_outorga"
+nome_na_fonte = ["DatInicioVigencia"]
+tipo = "date"
+formato = "ymd"
+descricao = "Início da vigência da outorga; vazio na maior parte das linhas."
+
+[[coluna]]
+nome = "data_fim_vigencia_outorga"
+nome_na_fonte = ["DatFimVigencia"]
+tipo = "date"
+formato = "ymd"
+descricao = "Fim da vigência da outorga; vazio na maior parte das linhas."
+
+[[coluna]]
+nome = "descricao_proprietario_regime_participacao"
+nome_na_fonte = ["DscPropriRegimePariticipacao"]
+tipo = "string"
+descricao = "Titular(es) e regime de participação, em texto livre (por exemplo, 100% para <razão social> (APE)); pode citar pessoa física."
+
+[[coluna]]
+nome = "descricao_sub_bacia"
+nome_na_fonte = ["DscSubBacia"]
+tipo = "string"
+descricao = "Sub-bacia hidrográfica, com o código à frente e um espaço no início do texto; vazia na maior parte das linhas."
+
+[[coluna]]
+nome = "descricao_municipios"
+nome_na_fonte = ["DscMuninicpios"]
+tipo = "string"
+descricao = "Municípios do empreendimento, em texto livre (o nome da coluna tem erro de grafia na fonte)."

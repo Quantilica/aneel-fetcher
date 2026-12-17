@@ -1,0 +1,38 @@
+# Contrato de colunas do dataset aneel/bandeiras-acionamento.
+# Lido por aneel_fetcher.lake.contrato(); descreve o CSV do portal de dados abertos da ANEEL
+# (ponto e vírgula, UTF-8, datas AAAA-MM-DD, vírgula decimal) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "bandeiras-acionamento"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_geracao_arquivo"
+nome_na_fonte = ["DatGeracaoConjuntoDados"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+descricao = "Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência."
+
+[[coluna]]
+nome = "competencia"
+nome_na_fonte = ["DatCompetencia"]
+tipo = "date"
+formato = "ymd"
+chave_cruzamento = true
+descricao = "Mês de competência, no primeiro dia do mês."
+
+[[coluna]]
+nome = "nome_bandeira_acionada"
+nome_na_fonte = ["NomBandeiraAcionada"]
+tipo = "string"
+descricao = "Bandeira tarifária acionada no mês: Verde, Amarela, Vermelha P1, Vermelha P2 ou Escassez Hídrica."
+
+# Fica texto: o conversor ainda não lê decimal sem parte inteira (',00', ',5'), que a fonte
+# publica em parte das linhas. Quando o aceitar, esta coluna passa a decimal e ganha o nome valor_*.
+[[coluna]]
+nome = "adicional_bandeira"
+nome_na_fonte = ["VlrAdicionalBandeira"]
+tipo = "string"
+descricao = "Adicional da bandeira, em R$ por MWh, como texto com vírgula decimal (a bandeira Verde vem como ,00, sem parte inteira)."

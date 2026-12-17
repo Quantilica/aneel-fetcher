@@ -1,0 +1,129 @@
+# Contrato de colunas do dataset aneel/interrupcoes-v1.
+# Lido por aneel_fetcher.lake.contrato(); descreve o CSV do portal de dados abertos da ANEEL
+# (ponto e vírgula, UTF-8, datas AAAA-MM-DD, vírgula decimal) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "interrupcoes-v1"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_geracao_arquivo"
+nome_na_fonte = ["DatGeracaoConjuntoDados"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+descricao = "Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência."
+
+[[coluna]]
+nome = "codigo_conjunto"
+nome_na_fonte = ["IdeConjuntoUnidadeConsumidora"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Identificador do conjunto de unidades consumidoras."
+
+[[coluna]]
+nome = "nome_conjunto"
+nome_na_fonte = ["DscConjuntoUnidadeConsumidora"]
+tipo = "string"
+descricao = "Nome do conjunto de unidades consumidoras."
+
+[[coluna]]
+nome = "descricao_alimentador"
+nome_na_fonte = ["DscAlimentadorSubestacao"]
+tipo = "string"
+descricao = "Alimentador da subestação, texto livre que mistura números e códigos (1, 01C4, TQ302)."
+
+[[coluna]]
+nome = "descricao_subestacao"
+nome_na_fonte = ["DscSubestacaoDistribuicao"]
+tipo = "string"
+descricao = "Subestação de distribuição, texto livre que mistura siglas e nomes (AAL, CGU, 72850-Realeza(OES))."
+
+[[coluna]]
+nome = "codigo_interrupcao"
+nome_na_fonte = ["NumOrdemInterrupcao"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Número de ordem da interrupção; o formato varia entre anos (2025-1, 2017-296124, números simples) e aparece NAO INFORMADO em algumas linhas."
+
+[[coluna]]
+nome = "descricao_tipo_interrupcao"
+nome_na_fonte = ["DscTipoInterrupcao"]
+tipo = "string"
+descricao = "Tipo da interrupção: Programada ou Não Programada."
+
+[[coluna]]
+nome = "codigo_motivo_interrupcao"
+nome_na_fonte = ["IdeMotivoInterrupcao"]
+tipo = "string"
+descricao = "Código do motivo da interrupção (de 0 a 6)."
+
+[[coluna]]
+nome = "data_hora_inicio_interrupcao"
+nome_na_fonte = ["DatInicioInterrupcao"]
+tipo = "timestamp"
+formato = "iso"
+descricao = "Data e hora de início da interrupção, sem fuso, no horário local da distribuidora."
+
+[[coluna]]
+nome = "data_hora_fim_interrupcao"
+nome_na_fonte = ["DatFimInterrupcao"]
+tipo = "timestamp"
+formato = "iso"
+descricao = "Data e hora de fim da interrupção, sem fuso, no horário local da distribuidora."
+
+[[coluna]]
+nome = "descricao_fato_gerador"
+nome_na_fonte = ["DscFatoGeradorInterrupcao"]
+tipo = "string"
+descricao = "Fato gerador da interrupção, em texto livre (origem, tipo, causa e detalhe, com variações de grafia entre anos, como INTERNO e INTERNA)."
+
+[[coluna]]
+nome = "nivel_tensao"
+nome_na_fonte = ["NumNivelTensao"]
+tipo = "int32"
+unidade = "V"
+descricao = "Nível de tensão da rede, em volts; 9999 aparece em algumas linhas e parece indicar nível não informado."
+
+[[coluna]]
+nome = "quantidade_unidades_consumidoras"
+nome_na_fonte = ["NumUnidadeConsumidora"]
+tipo = "int32"
+unidade = "unidades consumidoras"
+descricao = "Quantidade de unidades consumidoras afetadas na linha."
+
+[[coluna]]
+nome = "quantidade_consumidores_conjunto"
+nome_na_fonte = ["NumConsumidorConjunto"]
+tipo = "int32"
+unidade = "consumidores"
+descricao = "Quantidade de consumidores do conjunto."
+
+[[coluna]]
+nome = "ano"
+nome_na_fonte = ["NumAno"]
+tipo = "int32"
+unidade = "ano"
+descricao = "Ano da interrupção; é o mesmo valor da partição ano (o arquivo é por ano), por isso não é gravado dentro do Parquet."
+
+[[coluna]]
+nome = "nome_agente"
+nome_na_fonte = ["NomAgenteRegulado"]
+tipo = "string"
+descricao = "Nome (razão social) da distribuidora."
+
+[[coluna]]
+nome = "sigla_agente"
+nome_na_fonte = ["SigAgente"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla da distribuidora, como a fonte publica (em vários arquivos preenchida com espaços à direita até 20 caracteres; o lake não os apara)."
+
+[[coluna]]
+nome = "cnpj"
+nome_na_fonte = ["NumCPFCNPJ"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "CNPJ da distribuidora, 14 dígitos com zero à esquerda, sem máscara. O nome da coluna na fonte admite CPF, mas os valores observados são CNPJ."

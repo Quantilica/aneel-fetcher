@@ -1,0 +1,214 @@
+# Contrato de colunas do dataset aneel/bandeiras-conta-bandeira.
+# Lido por aneel_fetcher.lake.contrato(); descreve o CSV do portal de dados abertos da ANEEL
+# (ponto e vírgula, UTF-8, datas AAAA-MM-DD, vírgula decimal) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "bandeiras-conta-bandeira"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "sigla_agente"
+nome_na_fonte = ["SigAgente"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla da distribuidora, como a fonte publica (em vários arquivos preenchida com espaços à direita até 20 caracteres; o lake não os apara)."
+
+[[coluna]]
+nome = "data_geracao_arquivo"
+nome_na_fonte = ["DatGeracaoConjuntoDados"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+descricao = "Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência."
+
+[[coluna]]
+nome = "cnpj"
+nome_na_fonte = ["NumCNPJDistribuidora"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "CNPJ da distribuidora, 14 dígitos com zero à esquerda, sem máscara."
+
+[[coluna]]
+nome = "competencia"
+nome_na_fonte = ["DatCompetencia"]
+tipo = "date"
+formato = "ymd"
+chave_cruzamento = true
+descricao = "Mês de competência, no primeiro dia do mês."
+
+[[coluna]]
+nome = "valor_receita_faturada"
+nome_na_fonte = ["VlrReceitaFaturada"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Receita faturada com as bandeiras no mês, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_repasse_conta_bandeira"
+nome_na_fonte = ["VlrRepasseContaBandeira"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Repasse da Conta Bandeira à distribuidora, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_resultado_mcp"
+nome_na_fonte = ["VlrResultadoMCP"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Resultado no mercado de curto prazo (MCP), em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_cceard"
+nome_na_fonte = ["VlrCCEARD"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Valor ligado aos contratos de energia da distribuidora (CCEAR-D), em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_risco_hidrologico_ccgf_repactuadas"
+nome_na_fonte = ["VlrRiscoHidrologicoCCGFRepactuadas"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Risco hidrológico (CCGF, repactuadas), em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_risco_hidrologico_itaipu"
+nome_na_fonte = ["VlrRiscoHidrologicoItaipu"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Risco hidrológico de Itaipu, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_risco_hidrologico_repactuadas"
+nome_na_fonte = ["VlrRiscoHidrologicoRepactuadas"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Risco hidrológico das usinas repactuadas, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_risco_hidrologico_ccgf"
+nome_na_fonte = ["VlrRiscoHidrologicoCCGF"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Risco hidrológico do regime de cotas (CCGF), em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_previsao_risco_hidrologico"
+nome_na_fonte = ["VlrPrevisaoRiscoHidrologico"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Previsão do risco hidrológico, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_premio_risco"
+nome_na_fonte = ["VlrPremioDeRisco"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Prêmio de risco, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_ess_eer"
+nome_na_fonte = ["VlrESSEER"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Encargo de serviço do sistema e de energia de reserva (ESS/EER), em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_ressarcimento_coner"
+nome_na_fonte = ["VlrRessarcimentoCONER"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Ressarcimento da CONER, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_cva_energia_mes_anterior"
+nome_na_fonte = ["VlrCVAEnergiaMesAnterior"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "CVA de energia do mês anterior, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_ess_eer_mes_anterior"
+nome_na_fonte = ["VlrESSEERMesAnterior"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "ESS/EER do mês anterior, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_exposicao_involuntaria_mes_anterior"
+nome_na_fonte = ["VlrExposicaoInvoluntariaMesAnt"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Exposição involuntária do mês anterior, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_cva_energia_receita_alocada"
+nome_na_fonte = ["VlrCVAEnergiaReceitaAlocada"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "CVA de energia com a receita alocada, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_cva_ess_eer_receita_alocada"
+nome_na_fonte = ["VlrCVAESSEERReceitaAlocada"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "CVA de ESS/EER com a receita alocada, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_exposicao_involuntaria_receita_alocada"
+nome_na_fonte = ["VlrExposicaoInvolunReceitaAloc"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Exposição involuntária com a receita alocada, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_cva_energia_apos_repasse"
+nome_na_fonte = ["VlrCVAEnergiaAposRepasse"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "CVA de energia depois do repasse, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_cva_ess_eer_apos_repasse"
+nome_na_fonte = ["VlrCVAESSEERAposRepasse"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "CVA de ESS/EER depois do repasse, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_exposicao_involuntaria_apos_repasse"
+nome_na_fonte = ["VlrExposicaoInvolunAposRepasse"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Exposição involuntária depois do repasse, em reais, com até quatro casas decimais; o significado regulatório exato está no dicionário oficial da ANEEL."
+
+[[coluna]]
+nome = "valor_ajuste_repasse"
+nome_na_fonte = ["VlrAjusteRepasse"]
+tipo = "decimal(18,4)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Ajuste do repasse, em reais, com até quatro casas decimais; vazio em mais da metade das linhas."

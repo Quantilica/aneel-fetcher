@@ -1,0 +1,120 @@
+# Contrato de colunas do dataset aneel/componentes-tarifarias.
+# Lido por aneel_fetcher.lake.contrato(); descreve o CSV do portal de dados abertos da ANEEL
+# (ponto e vírgula, UTF-8, datas AAAA-MM-DD, vírgula decimal) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "componentes-tarifarias"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_geracao_arquivo"
+nome_na_fonte = ["DatGeracaoConjuntoDados"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+descricao = "Data em que a ANEEL gerou o arquivo. Muda a cada regeração, mesmo sem mudança nos dados; não é data de referência."
+
+[[coluna]]
+nome = "descricao_resolucao_homologatoria"
+nome_na_fonte = ["DscResolucaoHomologatoria"]
+tipo = "string"
+descricao = "Resolução homologatória que fixou a tarifa."
+
+[[coluna]]
+nome = "sigla_agente"
+nome_na_fonte = ["SigNomeAgente"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla ou nome da distribuidora, como a fonte publica."
+
+[[coluna]]
+nome = "cnpj"
+nome_na_fonte = ["NumCPFCNPJ"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "CNPJ da distribuidora, 14 dígitos com zero à esquerda, sem máscara. O nome da coluna na fonte admite CPF, mas os valores observados são CNPJ."
+
+[[coluna]]
+nome = "data_inicio_vigencia"
+nome_na_fonte = ["DatInicioVigencia"]
+tipo = "date"
+formato = "ymd"
+descricao = "Início da vigência da tarifa."
+
+[[coluna]]
+nome = "data_fim_vigencia"
+nome_na_fonte = ["DatFimVigencia"]
+tipo = "date"
+formato = "ymd"
+descricao = "Fim da vigência da tarifa."
+
+[[coluna]]
+nome = "descricao_base_tarifaria"
+nome_na_fonte = ["DscBaseTarifaria"]
+tipo = "string"
+descricao = "Base tarifária: Base Econômica, Tarifa de Aplicação ou CVA."
+
+[[coluna]]
+nome = "codigo_subgrupo_tarifario"
+nome_na_fonte = ["DscSubGrupoTarifario"]
+tipo = "string"
+descricao = "Subgrupo tarifário (por exemplo A2, A3a, A4, B1, B2)."
+
+[[coluna]]
+nome = "descricao_modalidade_tarifaria"
+nome_na_fonte = ["DscModalidadeTarifaria"]
+tipo = "string"
+descricao = "Modalidade tarifária (por exemplo Azul, Verde, Branca, Convencional)."
+
+[[coluna]]
+nome = "descricao_classe_consumidor"
+nome_na_fonte = ["DscClasseConsumidor"]
+tipo = "string"
+descricao = "Classe do consumidor (por exemplo Residencial, Rural); Não se aplica quando não há."
+
+[[coluna]]
+nome = "descricao_subclasse_consumidor"
+nome_na_fonte = ["DscSubClasseConsumidor"]
+tipo = "string"
+descricao = "Subclasse do consumidor; Não se aplica quando não há."
+
+[[coluna]]
+nome = "descricao_detalhe_consumidor"
+nome_na_fonte = ["DscDetalheConsumidor"]
+tipo = "string"
+descricao = "Detalhe do consumidor; Não se aplica quando não há."
+
+[[coluna]]
+nome = "descricao_posto_tarifario"
+nome_na_fonte = ["DscPostoTarifario"]
+tipo = "string"
+descricao = "Posto tarifário (por exemplo Ponta, Fora ponta, Intermediário); Não se aplica quando não há."
+
+[[coluna]]
+nome = "descricao_unidade"
+nome_na_fonte = ["DscUnidade"]
+tipo = "string"
+descricao = "Unidade do valor da componente tarifária (R$/MWh ou R$/kW)."
+
+[[coluna]]
+nome = "sigla_agente_acessante"
+nome_na_fonte = ["SigNomeAgenteAcessante"]
+tipo = "string"
+descricao = "Agente acessante; Não se aplica quando não há."
+
+[[coluna]]
+nome = "descricao_componente_tarifario"
+nome_na_fonte = ["DscComponenteTarifario"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Componente tarifária (por exemplo TUSD, TE e seus encargos; 41 componentes em 2013)."
+
+# Fica texto: o conversor ainda não lê notação científica com vírgula decimal (2,9999999999999999E-2),
+# que a fonte publica em cerca de 2% das linhas. Quando o aceitar, esta coluna passa a float64 e ganha o nome valor_*.
+[[coluna]]
+nome = "componente_tarifario_valor"
+nome_na_fonte = ["VlrComponenteTarifario"]
+tipo = "string"
+descricao = "Valor da componente, na unidade de descricao_unidade, como texto com vírgula decimal. Mistura inteiros (0), decimais (0,02) e notação científica com vírgula (2,9999999999999999E-2, em cerca de 2% das linhas)."
