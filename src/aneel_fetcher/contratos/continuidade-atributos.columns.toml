@@ -63,11 +63,10 @@ tipo = "int32"
 unidade = "período"
 descricao = "Período dentro do ano (de 1 a 4 nesta tabela)."
 
-# Fica texto: o conversor ainda não lê decimal sem parte inteira (',00', ',5'), que a fonte
-# publica em parte das linhas. Quando o aceitar, esta coluna passa a decimal e ganha o nome valor_*.
 [[coluna]]
-nome = "indice_enviado"
+nome = "valor_indice_enviado"
 nome_na_fonte = ["VlrIndiceEnviado"]
-tipo = "string"
+tipo = "decimal(18,2)"
+separador_decimal = ","
 unidade = "conforme sigla_indicador"
-descricao = "Valor do atributo enviado pela distribuidora, como texto com vírgula decimal; parte dos valores vem sem a parte inteira (,00)."
+descricao = "Valor do atributo enviado pela distribuidora, com duas casas decimais; parte dos valores vem na fonte sem a parte inteira (,00)."

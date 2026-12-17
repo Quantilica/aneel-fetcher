@@ -182,8 +182,9 @@ def test_zeros_a_esquerda_e_espacos_chegam_intactos(tmp_path: Path) -> None:
     frame = lake_frame(lake, "continuidade")
     assert frame["cnpj"][0] == "04355657000122"  # o Parquet da fonte perderia o 0
     assert frame["sigla_agente"][0] == "CEAM                "
-    # O decimal sem parte inteira (,64) fica texto: o conversor ainda não o lê.
-    assert any(v.startswith(",") for v in frame["indice_enviado"].to_list() if v)
+    # O decimal sem parte inteira (,64 na fonte) é lido como 0,64.
+    valores = [v for v in frame["valor_indice_enviado"].to_list() if v is not None]
+    assert any(0 <= v < 1 for v in valores)
 
 
 def test_eras_das_interrupcoes_sao_datasets_com_esquemas_diferentes(

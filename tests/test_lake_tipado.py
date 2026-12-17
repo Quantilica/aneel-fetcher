@@ -235,16 +235,79 @@ def test_bandeira_adicional_decimal_com_virgula(tmp_path: Path) -> None:
     assert primeira["data_geracao_arquivo"] == date(2026, 7, 15)
 
 
-def test_bandeira_acionamento_adicional_sem_parte_inteira_fica_texto(
+def test_bandeira_acionamento_adicional_e_decimal(
     tmp_path: Path,
 ) -> None:
     linhas = _linhas("bandeiras-acionamento", tmp_path)
 
     assert linhas[0]["competencia"] == date(2015, 1, 1)
-    # A fonte publica 30,00 e também ,00 (sem parte inteira): o conversor ainda
-    # não lê o segundo, então a coluna é texto e nada vira nulo.
-    assert linhas[0]["adicional_bandeira"] == "30,00"
-    assert all(isinstance(linha["adicional_bandeira"], str) for linha in linhas)
+    assert linhas[0]["valor_adicional_bandeira"] == Decimal("30.00")
+    valores = {linha["valor_adicional_bandeira"] for linha in linhas}
+    assert all(isinstance(v, Decimal) for v in valores)
+
+
+@pytest.mark.parametrize(
+    ("dataset", "coluna", "cabecalho", "valor", "esperado"),
+    [
+        (
+            "bandeiras-acionamento",
+            "valor_adicional_bandeira",
+            "VlrAdicionalBandeira",
+            ",64",
+            "0.64",
+        ),
+        ("continuidade", "valor_indice_enviado", "VlrIndiceEnviado", ",64", "0.64"),
+        (
+            "continuidade-atributos",
+            "valor_indice_enviado",
+            "VlrIndiceEnviado",
+            ",00",
+            "0.00",
+        ),
+        ("continuidade-limite", "valor_limite_indicador", "VlrLimite", ",88", "0.88"),
+        ("tarifas-distribuidoras", "valor_tarifa_tusd", "VlrTUSD", "-,08", "-0.08"),
+        ("tarifas-distribuidoras", "valor_tarifa_te", "VlrTE", ",97", "0.97"),
+        (
+            "siga-empreendimentos",
+            "potencia_outorgada_kw",
+            "MdaPotenciaOutorgadaKw",
+            ",50",
+            "0.50",
+        ),
+        (
+            "siga-empreendimentos",
+            "garantia_fisica_kw",
+            "MdaGarantiaFisicaKw",
+            "9980,00",
+            "9980.00",
+        ),
+    ],
+)
+def test_decimal_da_fonte_com_e_sem_parte_inteira(
+    tmp_path: Path, dataset: str, coluna: str, cabecalho: str, valor: str, esperado: str
+) -> None:
+    csv_bytes = _csv_com_valor(dataset, cabecalho, 0, valor)
+
+    resultado, lake = _converter(tmp_path, dataset, csv_bytes=csv_bytes)
+
+    assert resultado.errors == []
+    [parquet] = _parquets(lake, dataset)
+    tabela = pq.read_table(parquet, partitioning=None)
+    assert str(tabela.schema.field(coluna).type) == "decimal128(18, 2)"
+    assert tabela.to_pylist()[0][coluna] == Decimal(esperado)
+    assert not json.loads(
+        (tabela.schema.metadata or {}).get(b"quantilica.cast_nulls", b"{}")
+    )
+
+
+def test_decimal_com_mais_casas_que_o_contrato_derruba_o_arquivo(
+    tmp_path: Path,
+) -> None:
+    csv_bytes = _csv_com_valor("tarifas-distribuidoras", "VlrTE", 0, "1,239")
+
+    resultado, _ = _converter(tmp_path, "tarifas-distribuidoras", csv_bytes=csv_bytes)
+
+    assert resultado.errors
 
 
 def test_conta_bandeira_valores_com_quatro_casas_e_sigla_com_espacos(
@@ -276,8 +339,24 @@ def test_siga_potencia_fiscalizada_flag_e_coordenadas(tmp_path: Path) -> None:
     assert primeira["data_entrada_operacao"] == date(1953, 11, 20)
     assert primeira["e_geracao_qualificada"] is False  # "Não"
     assert primeira["codigo_nucleo_ceg"] == "000008"  # zeros à esquerda
-    assert primeira["garantia_fisica_kw"] == ",00"  # sem parte inteira: texto
-    assert primeira["coordenada_norte"] == "-20,12479858"
+    assert primeira["potencia_outorgada_kw"] == Decimal("1400.00")
+    assert primeira["garantia_fisica_kw"] == Decimal("0.00")  # ",00" na fonte
+    assert primeira["latitude"] == -20.12479858
+    assert primeira["longitude"] == -43.8702025
+
+
+def test_siga_coordenada_sem_parte_inteira_e_float(tmp_path: Path) -> None:
+    csv_bytes = _csv_com_valor(
+        "siga-empreendimentos", "NumCoordNEmpreendimento", 0, ",93719500"
+    )
+
+    resultado, lake = _converter(tmp_path, "siga-empreendimentos", csv_bytes=csv_bytes)
+
+    assert resultado.errors == []
+    [parquet] = _parquets(lake, "siga-empreendimentos")
+    assert (
+        pq.read_table(parquet, partitioning=None).to_pylist()[0]["latitude"] == 0.937195
+    )
 
 
 def test_interrupcoes_instantes_inteiros_e_ano_da_particao(tmp_path: Path) -> None:
@@ -295,18 +374,30 @@ def test_interrupcoes_instantes_inteiros_e_ano_da_particao(tmp_path: Path) -> No
     assert v2["codigo_evento"] is None  # vazio na fonte
 
 
-def test_tarifas_virgula_sem_parte_inteira_fica_texto(tmp_path: Path) -> None:
+def test_tarifas_virgula_sem_parte_inteira_e_decimal(tmp_path: Path) -> None:
     primeira, *_ = _linhas("tarifas-distribuidoras", tmp_path)
 
-    assert primeira["tarifa_tusd"] == "1,85"
-    assert primeira["tarifa_te"] == ",00"
+    assert primeira["valor_tarifa_tusd"] == Decimal("1.85")
+    assert primeira["valor_tarifa_te"] == Decimal("0.00")
     assert primeira["cnpj"] == "53859112000169"
     assert primeira["data_inicio_vigencia"] == date(2010, 2, 3)
 
 
-def test_componentes_valor_em_notacao_cientifica_fica_texto(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("texto", "esperado"),
+    [
+        ("2,9999999999999999E-2", 2.9999999999999999e-2),
+        ("-9,9904977000000006E-2", -9.9904977000000006e-2),
+        ("998,45000000000005", 998.45000000000005),
+        ("0", 0.0),
+        (",5", 0.5),
+    ],
+)
+def test_componentes_valor_em_notacao_cientifica_e_float64(
+    tmp_path: Path, texto: str, esperado: float
+) -> None:
     csv_bytes = _csv_com_valor(
-        "componentes-tarifarias", "VlrComponenteTarifario", 0, "2,9999999999999999E-2"
+        "componentes-tarifarias", "VlrComponenteTarifario", 0, texto
     )
 
     resultado, lake = _converter(
@@ -316,7 +407,7 @@ def test_componentes_valor_em_notacao_cientifica_fica_texto(tmp_path: Path) -> N
     assert resultado.errors == []
     [parquet] = _parquets(lake, "componentes-tarifarias")
     primeira = pq.read_table(parquet, partitioning=None).to_pylist()[0]
-    assert primeira["componente_tarifario_valor"] == "2,9999999999999999E-2"
+    assert primeira["valor_componente_tarifario"] == esperado
 
 
 def test_csv_em_latin1_continua_tipado(tmp_path: Path) -> None:
@@ -424,3 +515,15 @@ def test_falhas_acima_da_tolerancia_derrubam_o_arquivo(tmp_path: Path) -> None:
     assert resultado.converted == 0
     assert resultado.errors
     assert _parquets(lake, "bandeiras-acionamento") == []
+
+
+def test_conversor_nao_carimba_schema_version_por_conta_propria(
+    tmp_path: Path,
+) -> None:
+    """O motor grava o ``schema_version``; o fetcher não sobrescreve ``convert``."""
+    assert "convert" not in vars(type(converter))
+    _, lake = _converter(tmp_path, "bandeiras-adicional")
+    descritor = json.loads(
+        (lake / SOURCE_ID / "bandeiras-adicional" / "_dataset.json").read_text()
+    )
+    assert descritor["schema_version"] == 2

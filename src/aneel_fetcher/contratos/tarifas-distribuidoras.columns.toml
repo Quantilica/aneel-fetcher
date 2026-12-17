@@ -103,20 +103,18 @@ nome_na_fonte = ["SigAgenteAcessante"]
 tipo = "string"
 descricao = "Agente acessante; Não se aplica quando não há; vazio em poucas linhas."
 
-# Fica texto: o conversor ainda não lê decimal sem parte inteira (',00', ',5'), que a fonte
-# publica em parte das linhas. Quando o aceitar, esta coluna passa a decimal e ganha o nome valor_*.
 [[coluna]]
-nome = "tarifa_tusd"
+nome = "valor_tarifa_tusd"
 nome_na_fonte = ["VlrTUSD"]
-tipo = "string"
-unidade = "conforme descricao_unidade (kW ou MWh)"
-descricao = "Tarifa de uso do sistema de distribuição (TUSD), na unidade de descricao_unidade, como texto com vírgula decimal; cerca de 2% dos valores vêm sem a parte inteira (,00)."
+tipo = "decimal(18,2)"
+separador_decimal = ","
+unidade = "conforme descricao_unidade (R$/kW ou R$/MWh)"
+descricao = "Tarifa de uso do sistema de distribuição (TUSD), na unidade de descricao_unidade, com duas casas decimais; cerca de 2% dos valores vêm na fonte sem a parte inteira (,00) e poucos são negativos."
 
-# Fica texto: o conversor ainda não lê decimal sem parte inteira (',00', ',5'), que a fonte
-# publica em parte das linhas. Quando o aceitar, esta coluna passa a decimal e ganha o nome valor_*.
 [[coluna]]
-nome = "tarifa_te"
+nome = "valor_tarifa_te"
 nome_na_fonte = ["VlrTE"]
-tipo = "string"
-unidade = "conforme descricao_unidade (kW ou MWh)"
-descricao = "Tarifa de energia (TE), na unidade de descricao_unidade, como texto com vírgula decimal; cerca de 44% dos valores vêm como ,00 (sem parte inteira)."
+tipo = "decimal(18,2)"
+separador_decimal = ","
+unidade = "conforme descricao_unidade (R$/kW ou R$/MWh)"
+descricao = "Tarifa de energia (TE), na unidade de descricao_unidade, com duas casas decimais; cerca de 44% dos valores vêm na fonte sem a parte inteira (,xx) e poucos são negativos."

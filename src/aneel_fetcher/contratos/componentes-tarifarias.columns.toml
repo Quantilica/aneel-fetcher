@@ -111,11 +111,10 @@ obrigatoria = true
 chave_cruzamento = true
 descricao = "Componente tarifária (por exemplo TUSD, TE e seus encargos; 41 componentes em 2013)."
 
-# Fica texto: o conversor ainda não lê notação científica com vírgula decimal (2,9999999999999999E-2),
-# que a fonte publica em cerca de 2% das linhas. Quando o aceitar, esta coluna passa a float64 e ganha o nome valor_*.
 [[coluna]]
-nome = "componente_tarifario_valor"
+nome = "valor_componente_tarifario"
 nome_na_fonte = ["VlrComponenteTarifario"]
-tipo = "string"
+tipo = "float64"
+separador_decimal = ","
 unidade = "conforme descricao_unidade (por exemplo, R$/MWh)"
-descricao = "Valor da componente, na unidade de descricao_unidade, como texto com vírgula decimal. Mistura inteiros (0), decimais (0,02) e notação científica com vírgula (2,9999999999999999E-2, em cerca de 2% das linhas)."
+descricao = "Valor da componente, na unidade de descricao_unidade. A fonte mistura inteiros (0), decimais com até 17 casas (998,45000000000005) e notação científica com vírgula (2,9999999999999999E-2, em cerca de 2% das linhas), então a coluna é float64 e não decimal."

@@ -84,14 +84,13 @@ tipo = "date"
 formato = "ymd"
 descricao = "Data de entrada em operação do empreendimento; a fonte usa 1900-01-03 como valor sem data real em parte das linhas."
 
-# Fica texto: o conversor ainda não lê decimal sem parte inteira (',5'), que a fonte publica em
-# poucas linhas. Quando o aceitar, esta coluna passa a decimal.
 [[coluna]]
 nome = "potencia_outorgada_kw"
 nome_na_fonte = ["MdaPotenciaOutorgadaKw"]
-tipo = "string"
+tipo = "decimal(18,2)"
+separador_decimal = ","
 unidade = "kW"
-descricao = "Potência outorgada, em kW, como texto com vírgula decimal (poucas linhas vêm sem a parte inteira)."
+descricao = "Potência outorgada, em kW, com duas casas decimais (poucas linhas vêm na fonte sem a parte inteira)."
 
 [[coluna]]
 nome = "potencia_fiscalizada_kw"
@@ -101,14 +100,13 @@ separador_decimal = ","
 unidade = "kW"
 descricao = "Potência fiscalizada, em kW; a fonte publica valores inteiros."
 
-# Fica texto: o conversor ainda não lê decimal sem parte inteira (',00', ',5'), que a fonte
-# publica em parte das linhas. Quando o aceitar, esta coluna passa a decimal e ganha o nome valor_*.
 [[coluna]]
 nome = "garantia_fisica_kw"
 nome_na_fonte = ["MdaGarantiaFisicaKw"]
-tipo = "string"
+tipo = "decimal(18,2)"
+separador_decimal = ","
 unidade = "kW"
-descricao = "Garantia física, em kW, como texto com vírgula decimal; a maior parte das linhas vem como ,00 (sem parte inteira)."
+descricao = "Garantia física, em kW, com duas casas decimais; a maior parte das linhas vem na fonte como ,00 (zero, sem parte inteira)."
 
 [[coluna]]
 nome = "e_geracao_qualificada"
@@ -118,23 +116,21 @@ verdadeiro = ["Sim"]
 falso = ["Não"]
 descricao = "Verdadeiro quando a geração é qualificada (Sim na fonte) e falso quando não é (Não); vazio na maior parte das linhas."
 
-# Fica texto: o conversor ainda não lê decimal sem parte inteira (,00000000), que a fonte publica em
-# cerca de 2% das linhas. Quando o aceitar, esta coluna passa a latitude (float64).
 [[coluna]]
-nome = "coordenada_norte"
+nome = "latitude"
 nome_na_fonte = ["NumCoordNEmpreendimento"]
-tipo = "string"
+tipo = "float64"
+separador_decimal = ","
 unidade = "graus"
-descricao = "Coordenada norte (latitude) do empreendimento, em graus decimais, como texto com vírgula decimal."
+descricao = "Latitude do empreendimento, em graus decimais (a fonte a chama de coordenada norte); cerca de 2% das linhas trazem 0 em latitude e longitude, que a fonte usa para coordenada ausente, e a coluna as mantém como vieram."
 
-# Fica texto: o conversor ainda não lê decimal sem parte inteira (,00000000), que a fonte publica em
-# cerca de 2% das linhas. Quando o aceitar, esta coluna passa a longitude (float64).
 [[coluna]]
-nome = "coordenada_leste"
+nome = "longitude"
 nome_na_fonte = ["NumCoordEEmpreendimento"]
-tipo = "string"
+tipo = "float64"
+separador_decimal = ","
 unidade = "graus"
-descricao = "Coordenada leste (longitude) do empreendimento, em graus decimais, como texto com vírgula decimal."
+descricao = "Longitude do empreendimento, em graus decimais (a fonte a chama de coordenada leste); vale 0 junto com a latitude 0 em cerca de 2% das linhas, que a fonte usa para coordenada ausente."
 
 [[coluna]]
 nome = "data_inicio_vigencia_outorga"

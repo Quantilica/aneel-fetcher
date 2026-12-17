@@ -56,11 +56,10 @@ chave_cruzamento = true
 unidade = "ano"
 descricao = "Ano a que o limite se aplica; vai até anos futuros (2032 na versão de 2026-12-05)."
 
-# Fica texto: o conversor ainda não lê decimal sem parte inteira (',00', ',5'), que a fonte
-# publica em parte das linhas. Quando o aceitar, esta coluna passa a decimal e ganha o nome valor_*.
 [[coluna]]
-nome = "limite_indicador"
+nome = "valor_limite_indicador"
 nome_na_fonte = ["VlrLimite"]
-tipo = "string"
+tipo = "decimal(18,2)"
+separador_decimal = ","
 unidade = "DEC em horas, FEC em número de interrupções (conforme sigla_indicador)"
-descricao = "Valor do limite, como texto com vírgula decimal (em geral inteiro com dois zeros, como 8,00; poucas linhas vêm sem a parte inteira)."
+descricao = "Valor do limite, com duas casas decimais (em geral inteiro com dois zeros, como 8,00; poucas linhas vêm na fonte sem a parte inteira)."

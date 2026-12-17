@@ -11,8 +11,11 @@ Nada é descartado (a data de geração, ``DatGeracaoConjuntoDados``, fica). CNP
 códigos seguem como texto, com os zeros à esquerda e o preenchimento de
 ``SigAgente`` que a ANEEL publica.
 
-Os números que a fonte publica sem parte inteira (``,00``) ou em notação
-científica com vírgula (``2,5E-2``) ficam como texto: o conversor ainda não os lê.
+Os números sem parte inteira (``,00``, ``,64``) e a notação científica com vírgula
+(``2,9999999999999999E-2``) que a fonte publica são lidos pelo contrato:
+``decimal(18,2)`` onde a fonte tem duas casas fixas e ``float64`` onde ela mistura
+casas e notação científica. O motor grava o ``schema_version`` do descritor a partir
+do contrato.
 
 Particionamento (norma do lake; as chaves finais são desta fonte):
 
@@ -37,14 +40,11 @@ from pathlib import Path
 
 try:
     from quantilica.analytics.lake import (
-        ConvertResult,
         DatasetSpec,
         SpecLakeConverter,
     )
     from quantilica.analytics.schema import DataContract
     from quantilica.core.lake import (
-        SCHEMA_VERSION,
-        DatasetDescriptor,
         Planned,
         file_key,
         partition_types_for,
@@ -171,38 +171,6 @@ PARTITION_TYPES: dict[str, dict[str, str]] = {
 
 class AneelLakeConverter(SpecLakeConverter):
     """Conversor por especificação, com o inventário do bruto."""
-
-    def convert(
-        self,
-        input_dir: Path | str,
-        lake_dir: Path | str,
-        *,
-        datasets: list[str] | None = None,
-        force: bool = False,
-        if_converter_older: bool | None = None,
-    ) -> ConvertResult:
-        """Converte e marca o descritor de cada dataset com o ``schema_version``.
-
-        O conversor por especificação do ``quantilica-analytics`` grava o ``Parquet``
-        tipado, mas ainda não preenche ``schema_version`` no ``_dataset.json``.
-        PENDENTE (release): remover o carimbo quando o motor o preencher.
-        """
-        resultado = super().convert(
-            input_dir,
-            lake_dir,
-            datasets=datasets,
-            force=force,
-            if_converter_older=if_converter_older,
-        )
-        for dataset_id in datasets or self.datasets():
-            pasta = Path(lake_dir) / SOURCE_ID / dataset_id
-            if not (pasta / "_dataset.json").is_file():
-                continue
-            descritor = DatasetDescriptor.load(pasta)
-            if descritor.schema_version != SCHEMA_VERSION:
-                descritor.schema_version = SCHEMA_VERSION
-                descritor.save(pasta)
-        return resultado
 
     def _raw_files(self, input_dir: Path, dataset_id: str) -> list[Path]:
         folder = input_dir / dataset_id
