@@ -18,7 +18,7 @@ dataset:
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-12-26
-  versao_fetcher: 0.1.0
+  versao_fetcher: 0.2.0
 ---
 
 # Adicional das bandeiras tarifárias
@@ -50,7 +50,7 @@ Valor do adicional de cada bandeira tarifária por resolução homologatória, e
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-12-26 |
-| Versão do fetcher | 0.1.0 |
+| Versão do fetcher | 0.2.0 |
 
 ## Origem e coleta
 

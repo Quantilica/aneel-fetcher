@@ -39,7 +39,7 @@ dataset:
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-12-26
-  versao_fetcher: 0.1.0
+  versao_fetcher: 0.2.0
 ---
 
 # Conta Bandeira por distribuidora e mês
@@ -71,7 +71,7 @@ Receita faturada, repasses e saldos da Conta Bandeira de cada distribuidora, por
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-12-26 |
-| Versão do fetcher | 0.1.0 |
+| Versão do fetcher | 0.2.0 |
 
 ## Origem e coleta
 

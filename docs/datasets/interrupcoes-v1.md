@@ -22,7 +22,7 @@ dataset:
     - {desde: "2017", mudanca: "esquema de 18 colunas, com `NumOrdemInterrupcao` como chave (até 2025)"}
     - {desde: "2026", mudanca: "esquema de 26 colunas e chave `CodInterrupcao`; vira o dataset `interrupcoes-v2`"}
   revisado_em: 2026-12-26
-  versao_fetcher: 0.1.0
+  versao_fetcher: 0.2.0
 ---
 
 # Interrupções de energia nas redes de distribuição (2017 a 2025)
@@ -54,7 +54,7 @@ Interrupções de fornecimento nas redes das distribuidoras de 2017 a 2025, uma 
 | Dados pessoais | nenhum |
 | Eras | 2017: esquema de 18 colunas, com `NumOrdemInterrupcao` como chave (até 2025); 2026: esquema de 26 colunas e chave `CodInterrupcao`; vira o dataset `interrupcoes-v2` |
 | Revisado em | 2026-12-26 |
-| Versão do fetcher | 0.1.0 |
+| Versão do fetcher | 0.2.0 |
 
 ## Origem e coleta
 

@@ -22,7 +22,7 @@ dataset:
   eras:
     - {desde: "2026", mudanca: "esquema de 26 colunas e chave `CodInterrupcao` (antes, 18 colunas)"}
   revisado_em: 2026-12-26
-  versao_fetcher: 0.1.0
+  versao_fetcher: 0.2.0
 ---
 
 # Interrupções de energia nas redes de distribuição (2026 em diante)
@@ -54,7 +54,7 @@ Interrupções de fornecimento nas redes das distribuidoras a partir de 2026, no
 | Dados pessoais | nenhum |
 | Eras | 2026: esquema de 26 colunas e chave `CodInterrupcao` (antes, 18 colunas) |
 | Revisado em | 2026-12-26 |
-| Versão do fetcher | 0.1.0 |
+| Versão do fetcher | 0.2.0 |
 
 ## Origem e coleta
 

@@ -23,7 +23,7 @@ dataset:
     - {coluna: descricao_proprietario_regime_participacao, categoria: "nome de titular (pode ser pessoa física)"}
   eras: []
   revisado_em: 2026-12-26
-  versao_fetcher: 0.1.0
+  versao_fetcher: 0.2.0
 ---
 
 # SIGA: empreendimentos de geração
@@ -55,7 +55,7 @@ Retrato diário dos empreendimentos de geração de energia elétrica outorgados
 | Dados pessoais | `descricao_proprietario_regime_participacao` (nome de titular (pode ser pessoa física)) |
 | Eras | nenhuma |
 | Revisado em | 2026-12-26 |
-| Versão do fetcher | 0.1.0 |
+| Versão do fetcher | 0.2.0 |
 
 ## Origem e coleta
 
