@@ -12,14 +12,14 @@ dataset:
   unidade: "o valor de um atributo de um conjunto, em um período"
   granularidade: {espacial: "conjunto de unidades consumidoras de uma distribuidora", temporal: "anual ou mensal (ano e período)"}
   formato_bruto: "um CSV único; separador ';', UTF-8, texto entre aspas, fim de linha CRLF, substituído a cada geração"
-  lake: {estado: so-bruto, particoes: [], chave: [], colunas: 9}
+  lake: {estado: convertido, particoes: [], chave: [], colunas: 9}
   unidades_de_medida:
     ano_indice: "ano"
     periodo_indice: "período"
     valor_indice_enviado: "conforme sigla_indicador"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-12-17
+  revisado_em: 2026-12-26
   versao_fetcher: 0.1.0
 ---
 
@@ -44,14 +44,14 @@ Atributos anuais dos conjuntos de unidades consumidoras (por exemplo, área e ex
 | Unidade (uma linha) | o valor de um atributo de um conjunto, em um período |
 | Granularidade | espacial: conjunto de unidades consumidoras de uma distribuidora; temporal: anual ou mensal (ano e período) |
 | Formato bruto | um CSV único; separador ';', UTF-8, texto entre aspas, fim de linha CRLF, substituído a cada geração |
-| Estado no lake | so-bruto |
+| Estado no lake | convertido |
 | Partições | — |
 | Chave | — |
 | Colunas | 9 |
 | Unidades de medida | `ano_indice`: ano; `periodo_indice`: período; `valor_indice_enviado`: conforme sigla_indicador |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-12-17 |
+| Revisado em | 2026-12-26 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -86,7 +86,7 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 - O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/continuidade-atributos.columns.toml`), com nomes descritivos em português.
 - Colunas que não são texto: datas (`date`): `data_geracao_arquivo`; inteiros (`int32`): `ano_indice`, `periodo_indice`; valores (`decimal(18,2)`): `valor_indice_enviado`.
 - As demais colunas (códigos, CNPJ, siglas e descrições) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
-- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`continuidade-atributos.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
+- Estado: `convertido` na ficha desde a primeira conversão real, em 2026-12-26 (amostra: o arquivo inteiro): 788.456 linhas no bruto e 788.456 linhas no Parquet, tipos iguais aos do contrato de colunas, o mesmo número de valores não vazios e o mesmo comprimento total de texto em cada coluna, e os 929 apóstrofos do bruto preservados no Parquet. As colunas e os tipos do Parquet são iguais aos do esquema de referência (`continuidade-atributos.schema.json`). O conversor declara o dialeto de aspas do CSV (aspas duplas, aspa dobrada como escape), para o leitor não depender do detector de dialeto do DuckDB, que descartaria o apóstrofo do texto. O lake publicado ainda não inclui este dataset.
 
 ## Cuidados de uso
 

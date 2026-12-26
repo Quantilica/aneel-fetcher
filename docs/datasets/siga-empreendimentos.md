@@ -12,7 +12,7 @@ dataset:
   unidade: "um empreendimento de geração (e seu regime de participação)"
   granularidade: {espacial: "empreendimento (com UF principal e municípios)", temporal: "retrato do dia (sem histórico)"}
   formato_bruto: "um CSV único (`siga-empreendimentos-geracao-diario.csv`), 7,8 MB; separador ';', UTF-8, fim de linha CRLF, substituído todo dia"
-  lake: {estado: so-bruto, particoes: [], chave: [], colunas: 23}
+  lake: {estado: convertido, particoes: [], chave: [], colunas: 23}
   unidades_de_medida:
     potencia_outorgada_kw: "kW"
     potencia_fiscalizada_kw: "kW"
@@ -22,7 +22,7 @@ dataset:
   dados_pessoais:
     - {coluna: descricao_proprietario_regime_participacao, categoria: "nome de titular (pode ser pessoa física)"}
   eras: []
-  revisado_em: 2026-12-17
+  revisado_em: 2026-12-26
   versao_fetcher: 0.1.0
 ---
 
@@ -47,14 +47,14 @@ Retrato diário dos empreendimentos de geração de energia elétrica outorgados
 | Unidade (uma linha) | um empreendimento de geração (e seu regime de participação) |
 | Granularidade | espacial: empreendimento (com UF principal e municípios); temporal: retrato do dia (sem histórico) |
 | Formato bruto | um CSV único (`siga-empreendimentos-geracao-diario.csv`), 7,8 MB; separador ';', UTF-8, fim de linha CRLF, substituído todo dia |
-| Estado no lake | so-bruto |
+| Estado no lake | convertido |
 | Partições | — |
 | Chave | — |
 | Colunas | 23 |
 | Unidades de medida | `potencia_outorgada_kw`: kW; `potencia_fiscalizada_kw`: kW; `garantia_fisica_kw`: kW; `latitude`: graus; `longitude`: graus |
 | Dados pessoais | `descricao_proprietario_regime_participacao` (nome de titular (pode ser pessoa física)) |
 | Eras | nenhuma |
-| Revisado em | 2026-12-17 |
+| Revisado em | 2026-12-26 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -103,7 +103,7 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 - O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/siga-empreendimentos.columns.toml`), com nomes descritivos em português; os nomes com erro de grafia da fonte (`DscMuninicpios`, `DscPropriRegimePariticipacao`) ficam só no `nome_na_fonte`.
 - Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `data_entrada_operacao`, `data_inicio_vigencia_outorga`, `data_fim_vigencia_outorga`; medidas (`float64`): `potencia_fiscalizada_kw`, `latitude`, `longitude`; valores (`decimal(18,2)`): `potencia_outorgada_kw`, `garantia_fisica_kw`; indicadores lógicos (`bool`): `e_geracao_qualificada`.
 - As demais colunas (códigos, siglas e descrições) são `string`; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
-- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`siga-empreendimentos.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
+- Estado: `convertido` na ficha desde a primeira conversão real, em 2026-12-26 (amostra: o arquivo inteiro): 24.767 linhas no bruto e 24.767 linhas no Parquet, tipos iguais aos do contrato de colunas, o mesmo número de valores não vazios e o mesmo comprimento total de texto em cada coluna, e os 35 apóstrofos do bruto preservados no Parquet. As colunas e os tipos do Parquet são iguais aos do esquema de referência (`siga-empreendimentos.schema.json`). O conversor declara o dialeto de aspas do CSV (aspas duplas, aspa dobrada como escape), para o leitor não depender do detector de dialeto do DuckDB, que descartaria o apóstrofo do texto. O lake publicado ainda não inclui este dataset.
 
 ## Cuidados de uso
 

@@ -30,11 +30,10 @@ dependencies = [
 [project.optional-dependencies]
 analysis = [
     "polars>=1.0.0",
-    # PENDENTE (release): o conversor usa o contrato de colunas tipado
-    # (DataContract.from_toml e DatasetSpec(contract=)), que ainda não está numa versão
-    # publicada do quantilica-analytics; subir este piso (e o do quantilica-core, por
-    # SCHEMA_VERSION) para a versão que o trouxer.
-    "quantilica-analytics>=0.18.0",
+    # O conversor usa o contrato de colunas tipado (DataContract.from_toml e
+    # DatasetSpec(contract=)) e declara o dialeto de aspas (DatasetSpec(quote=, escape=)),
+    # que existe a partir da 0.26.0.
+    "quantilica-analytics>=0.26.0",
 ]
 
 [project.urls]
@@ -60,7 +59,7 @@ dev = [
     "pytest>=8.0.0",
     "pytest-cov>=7.1",
     "quantilica-core[docs]>=0.28.0",
-    "quantilica-cli>=0.30.0",
+    "quantilica-cli>=0.33.0",
     "typer>=0.15.0",
     "rich>=13.0.0",
 ]

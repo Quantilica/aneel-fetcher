@@ -65,6 +65,15 @@ CONTRACTS_PACKAGE = "aneel_fetcher"
 CONTRACTS_DIR = "contratos"
 CONTRACT_SUFFIX = ".columns.toml"
 
+#: Dialeto de aspas dos CSV da ANEEL, declarado em todos os datasets: campo de texto
+#: entre aspas duplas, e a aspa dentro do campo dobrada (``""``). Sem declarar, o
+#: DuckDB adivinha o dialeto numa amostra do arquivo e, num CSV em que os únicos campos
+#: entre aspas têm apóstrofo, escolhe ``'`` como escape e descarta o apóstrofo do texto
+#: (``d'Oeste`` viraria ``dOeste``); o ``quantilica-analytics`` 0.26.0 recusa o arquivo
+#: nesse caso, e a declaração evita depender do detector.
+QUOTE = '"'
+ESCAPE = '"'
+
 _YEAR = re.compile(r"_(\d{4})$")
 _SPAN = re.compile(r"_(\d{4})_(\d{4})$")
 _RAW_SUFFIXES = frozenset({".csv", ".zip", ".parquet"})
@@ -117,6 +126,8 @@ def _static(dataset_id: str) -> DatasetSpec:
         (),
         _sem_particao,
         contract=partial(contrato, dataset_id),
+        quote=QUOTE,
+        escape=ESCAPE,
     )
 
 
@@ -131,6 +142,8 @@ SPECS: dict[str, DatasetSpec] = {
         _decada,
         members="*.csv",
         contract=partial(contrato, "continuidade"),
+        quote=QUOTE,
+        escape=ESCAPE,
     ),
     "continuidade-limite": _static("continuidade-limite"),
     "continuidade-atributos": _static("continuidade-atributos"),
@@ -139,6 +152,8 @@ SPECS: dict[str, DatasetSpec] = {
         ("ano",),
         _ano,
         contract=partial(contrato, "componentes-tarifarias"),
+        quote=QUOTE,
+        escape=ESCAPE,
     ),
     "bandeiras-acionamento": _static("bandeiras-acionamento"),
     "bandeiras-adicional": _static("bandeiras-adicional"),
@@ -151,6 +166,8 @@ SPECS: dict[str, DatasetSpec] = {
         _ano,
         members="*.csv",
         contract=partial(contrato, "interrupcoes-v1"),
+        quote=QUOTE,
+        escape=ESCAPE,
     ),
     "interrupcoes-v2": DatasetSpec(
         "interrupcoes-v2",
@@ -158,6 +175,8 @@ SPECS: dict[str, DatasetSpec] = {
         _ano,
         members="*.csv",
         contract=partial(contrato, "interrupcoes-v2"),
+        quote=QUOTE,
+        escape=ESCAPE,
     ),
 }
 
