@@ -12,12 +12,12 @@ dataset:
   unidade: "o adicional de uma bandeira em uma resolução"
   granularidade: {espacial: "Brasil (sem recorte regional)", temporal: "vigência da resolução"}
   formato_bruto: "um CSV único; separador ';', UTF-8, fim de linha CRLF, substituído a cada geração"
-  lake: {estado: so-bruto, particoes: [], chave: [], colunas: 5}
+  lake: {estado: convertido, particoes: [], chave: [], colunas: 5}
   unidades_de_medida:
     valor_adicional_bandeira: "R$/MWh"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-12-17
+  revisado_em: 2026-12-26
   versao_fetcher: 0.1.0
 ---
 
@@ -42,14 +42,14 @@ Valor do adicional de cada bandeira tarifária por resolução homologatória, e
 | Unidade (uma linha) | o adicional de uma bandeira em uma resolução |
 | Granularidade | espacial: Brasil (sem recorte regional); temporal: vigência da resolução |
 | Formato bruto | um CSV único; separador ';', UTF-8, fim de linha CRLF, substituído a cada geração |
-| Estado no lake | so-bruto |
+| Estado no lake | convertido |
 | Partições | — |
 | Chave | — |
 | Colunas | 5 |
 | Unidades de medida | `valor_adicional_bandeira`: R$/MWh |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-12-17 |
+| Revisado em | 2026-12-26 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -79,7 +79,7 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 - O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/bandeiras-adicional.columns.toml`), com nomes descritivos em português.
 - Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `data_vigencia`; valores em reais (`decimal`): `valor_adicional_bandeira`.
 - As demais colunas (códigos, CNPJ, siglas e descrições) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
-- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`bandeiras-adicional.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
+- Estado: `convertido` na ficha desde a primeira conversão real, em 2026-12-26 (amostra: o arquivo inteiro): 27 linhas no bruto e 27 linhas no Parquet, tipos iguais aos do contrato de colunas e o mesmo número de valores não vazios em cada coluna. As colunas e os tipos do Parquet são iguais aos do esquema de referência (`bandeiras-adicional.schema.json`). O lake publicado ainda não inclui este dataset.
 
 ## Cuidados de uso
 

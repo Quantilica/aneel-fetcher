@@ -12,14 +12,14 @@ dataset:
   unidade: "um valor de um indicador, para um conjunto de unidades consumidoras de uma distribuidora, em um período"
   granularidade: {espacial: "conjunto de unidades consumidoras de uma distribuidora", temporal: "mensal (ano e período do ano)"}
   formato_bruto: "um ZIP por década (2000-2009, 2010-2019, 2020-2029) com um CSV; separador ';', UTF-8, texto entre aspas, fim de linha CRLF"
-  lake: {estado: so-bruto, particoes: [decada], chave: [], colunas: 9}
+  lake: {estado: convertido, particoes: [decada], chave: [], colunas: 9}
   unidades_de_medida:
     ano_indice: "ano"
     periodo_indice: "período"
     valor_indice_enviado: "DEC em horas, FEC em número de interrupções, NumCon em consumidores (conforme sigla_indicador)"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-12-17
+  revisado_em: 2026-12-26
   versao_fetcher: 0.1.0
 ---
 
@@ -44,14 +44,14 @@ Indicadores de continuidade do fornecimento (DEC, FEC e número de consumidores)
 | Unidade (uma linha) | um valor de um indicador, para um conjunto de unidades consumidoras de uma distribuidora, em um período |
 | Granularidade | espacial: conjunto de unidades consumidoras de uma distribuidora; temporal: mensal (ano e período do ano) |
 | Formato bruto | um ZIP por década (2000-2009, 2010-2019, 2020-2029) com um CSV; separador ';', UTF-8, texto entre aspas, fim de linha CRLF |
-| Estado no lake | so-bruto |
+| Estado no lake | convertido |
 | Partições | `decada` |
 | Chave | — |
 | Colunas | 9 |
 | Unidades de medida | `ano_indice`: ano; `periodo_indice`: período; `valor_indice_enviado`: DEC em horas, FEC em número de interrupções, NumCon em consumidores (conforme sigla_indicador) |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-12-17 |
+| Revisado em | 2026-12-26 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -87,7 +87,7 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 - O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/continuidade.columns.toml`), com nomes descritivos em português.
 - Colunas que não são texto: datas (`date`): `data_geracao_arquivo`; inteiros (`int32`): `ano_indice`, `periodo_indice`; valores (`decimal(18,2)`): `valor_indice_enviado`.
 - As demais colunas (códigos, CNPJ, siglas e descrições) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
-- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`continuidade.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
+- Estado: `convertido` na ficha desde a primeira conversão real, em 2026-12-26 (amostra: o ZIP de 2000-2009): 3.990.569 linhas no bruto e 3.990.569 linhas no Parquet, tipos iguais aos do contrato de colunas e o mesmo número de valores não vazios em cada coluna. As colunas e os tipos do Parquet são iguais aos do esquema de referência (`continuidade.schema.json`). O lake publicado ainda não inclui este dataset.
 
 ## Cuidados de uso
 

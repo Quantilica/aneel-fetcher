@@ -12,13 +12,13 @@ dataset:
   unidade: "a tarifa (TUSD e TE) de uma combinação de distribuidora, vigência, base, subgrupo, modalidade, classe e posto"
   granularidade: {espacial: "distribuidora", temporal: "vigência da tarifa (data inicial e final)"}
   formato_bruto: "um CSV único (91 MB declarados), separador ';', UTF-8, texto entre aspas, fim de linha CRLF, substituído a cada geração"
-  lake: {estado: so-bruto, particoes: [], chave: [], colunas: 17}
+  lake: {estado: convertido, particoes: [], chave: [], colunas: 17}
   unidades_de_medida:
     valor_tarifa_tusd: "conforme descricao_unidade (R$/kW ou R$/MWh)"
     valor_tarifa_te: "conforme descricao_unidade (R$/kW ou R$/MWh)"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-12-17
+  revisado_em: 2026-12-26
   versao_fetcher: 0.1.0
 ---
 
@@ -43,14 +43,14 @@ Tarifas de aplicação (TUSD e TE) homologadas para as distribuidoras, por resol
 | Unidade (uma linha) | a tarifa (TUSD e TE) de uma combinação de distribuidora, vigência, base, subgrupo, modalidade, classe e posto |
 | Granularidade | espacial: distribuidora; temporal: vigência da tarifa (data inicial e final) |
 | Formato bruto | um CSV único (91 MB declarados), separador ';', UTF-8, texto entre aspas, fim de linha CRLF, substituído a cada geração |
-| Estado no lake | so-bruto |
+| Estado no lake | convertido |
 | Partições | — |
 | Chave | — |
 | Colunas | 17 |
 | Unidades de medida | `valor_tarifa_tusd`: conforme descricao_unidade (R$/kW ou R$/MWh); `valor_tarifa_te`: conforme descricao_unidade (R$/kW ou R$/MWh) |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-12-17 |
+| Revisado em | 2026-12-26 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -93,7 +93,7 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 - O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/tarifas-distribuidoras.columns.toml`), com nomes descritivos em português.
 - Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `data_inicio_vigencia`, `data_fim_vigencia`; tarifas (`decimal(18,2)`): `valor_tarifa_tusd`, `valor_tarifa_te`.
 - As demais colunas (códigos, CNPJ, siglas e descrições) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
-- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`tarifas-distribuidoras.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
+- Estado: `convertido` na ficha desde a primeira conversão real, em 2026-12-26 (amostra: o arquivo inteiro): 336.175 linhas no bruto e 336.175 linhas no Parquet, tipos iguais aos do contrato de colunas e o mesmo número de valores não vazios em cada coluna. As colunas e os tipos do Parquet são iguais aos do esquema de referência (`tarifas-distribuidoras.schema.json`). O lake publicado ainda não inclui este dataset.
 
 ## Cuidados de uso
 
@@ -102,6 +102,7 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 - **Compare com `componentes-tarifarias`** apenas depois de alinhar a resolução (`descricao_resolucao_homologatoria`).
 - **Tipos e falhas.** O Parquet é tipado (veja a tabela Variáveis). Um valor fora do formato do contrato derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem fica no rodapé do Parquet (`quantilica.cast_nulls`).
 - Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (o arquivo por inteiro (336.175 linhas)): nenhum valor falhou no cast.
+- **Linhas repetidas na fonte.** Na conversão de 26/12/2026, 2 das 336.175 linhas são repetições exatas (descontada a data de geração); deduplique antes de agregar.
 
 ## Exemplos
 

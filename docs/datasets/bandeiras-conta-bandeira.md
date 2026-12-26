@@ -12,7 +12,7 @@ dataset:
   unidade: "uma distribuidora e um mês de competência"
   granularidade: {espacial: "distribuidora", temporal: "mensal"}
   formato_bruto: "um CSV único; separador ';', UTF-8, fim de linha CRLF; `SigAgente` é a primeira coluna"
-  lake: {estado: so-bruto, particoes: [], chave: [], colunas: 26}
+  lake: {estado: convertido, particoes: [], chave: [], colunas: 26}
   unidades_de_medida:
     valor_receita_faturada: "R$"
     valor_repasse_conta_bandeira: "R$"
@@ -38,7 +38,7 @@ dataset:
     valor_ajuste_repasse: "R$"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-12-17
+  revisado_em: 2026-12-26
   versao_fetcher: 0.1.0
 ---
 
@@ -63,14 +63,14 @@ Receita faturada, repasses e saldos da Conta Bandeira de cada distribuidora, por
 | Unidade (uma linha) | uma distribuidora e um mês de competência |
 | Granularidade | espacial: distribuidora; temporal: mensal |
 | Formato bruto | um CSV único; separador ';', UTF-8, fim de linha CRLF; `SigAgente` é a primeira coluna |
-| Estado no lake | so-bruto |
+| Estado no lake | convertido |
 | Partições | — |
 | Chave | — |
 | Colunas | 26 |
 | Unidades de medida | `valor_receita_faturada`: R$; `valor_repasse_conta_bandeira`: R$; `valor_resultado_mcp`: R$; `valor_cceard`: R$; `valor_risco_hidrologico_ccgf_repactuadas`: R$; `valor_risco_hidrologico_itaipu`: R$; `valor_risco_hidrologico_repactuadas`: R$; `valor_risco_hidrologico_ccgf`: R$; `valor_previsao_risco_hidrologico`: R$; `valor_premio_risco`: R$; `valor_ess_eer`: R$; `valor_ressarcimento_coner`: R$; `valor_cva_energia_mes_anterior`: R$; `valor_ess_eer_mes_anterior`: R$; `valor_exposicao_involuntaria_mes_anterior`: R$; `valor_cva_energia_receita_alocada`: R$; `valor_cva_ess_eer_receita_alocada`: R$; `valor_exposicao_involuntaria_receita_alocada`: R$; `valor_cva_energia_apos_repasse`: R$; `valor_cva_ess_eer_apos_repasse`: R$; `valor_exposicao_involuntaria_apos_repasse`: R$; `valor_ajuste_repasse`: R$ |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-12-17 |
+| Revisado em | 2026-12-26 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -122,7 +122,7 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 - O Parquet é tipado pelo contrato de colunas do fetcher (`contratos/bandeiras-conta-bandeira.columns.toml`), com nomes descritivos em português.
 - Colunas que não são texto: datas (`date`): `data_geracao_arquivo`, `competencia`; valores em reais (`decimal`): `valor_receita_faturada`, `valor_repasse_conta_bandeira`, `valor_resultado_mcp`, `valor_cceard`, `valor_risco_hidrologico_ccgf_repactuadas`, `valor_risco_hidrologico_itaipu`, `valor_risco_hidrologico_repactuadas`, `valor_risco_hidrologico_ccgf`, `valor_previsao_risco_hidrologico`, `valor_premio_risco`, `valor_ess_eer`, `valor_ressarcimento_coner`, `valor_cva_energia_mes_anterior`, `valor_ess_eer_mes_anterior`, `valor_exposicao_involuntaria_mes_anterior`, `valor_cva_energia_receita_alocada`, `valor_cva_ess_eer_receita_alocada`, `valor_exposicao_involuntaria_receita_alocada`, `valor_cva_energia_apos_repasse`, `valor_cva_ess_eer_apos_repasse`, `valor_exposicao_involuntaria_apos_repasse`, `valor_ajuste_repasse`.
 - As demais colunas (códigos, CNPJ, siglas e descrições) são `string`, com os zeros à esquerda e os espaços que a ANEEL publica; o campo vazio vira nulo. Uma coluna nova na fonte faz a conversão do arquivo falhar até entrar no contrato.
-- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`bandeiras-conta-bandeira.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
+- Estado: `convertido` na ficha desde a primeira conversão real, em 2026-12-26 (amostra: o arquivo inteiro): 14.060 linhas no bruto e 14.060 linhas no Parquet, tipos iguais aos do contrato de colunas e o mesmo número de valores não vazios em cada coluna. As colunas e os tipos do Parquet são iguais aos do esquema de referência (`bandeiras-conta-bandeira.schema.json`). O lake publicado ainda não inclui este dataset.
 
 ## Cuidados de uso
 
@@ -130,6 +130,7 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 - **Valores negativos e campos vazios** (`valor_ajuste_repasse`, vazio em mais da metade das linhas). Os `valor_*` são `decimal` com até quatro casas, em reais: somam sem erro de arredondamento.
 - **Tipos e falhas.** O Parquet é tipado (veja a tabela Variáveis). Um valor fora do formato do contrato derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem fica no rodapé do Parquet (`quantilica.cast_nulls`).
 - Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (o arquivo por inteiro (14.060 linhas)): nenhum valor falhou no cast.
+- **Linhas repetidas na fonte.** Na conversão de 26/12/2026, 2 das 14.060 linhas são repetições exatas (descontada a data de geração); deduplique antes de somar.
 
 ## Exemplos
 

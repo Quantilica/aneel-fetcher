@@ -12,7 +12,7 @@ dataset:
   unidade: "uma interrupção do fornecimento (código de interrupção) em um conjunto de unidades consumidoras"
   granularidade: {espacial: "município, conjunto, alimentador e subestação", temporal: "instante de início e fim da interrupção"}
   formato_bruto: "um ZIP por ano com um CSV; separador ';', UTF-8, texto entre aspas, fim de linha CRLF"
-  lake: {estado: so-bruto, particoes: [ano], chave: [], colunas: 25}
+  lake: {estado: convertido, particoes: [ano], chave: [], colunas: 25}
   unidades_de_medida:
     mes: "mês"
     nivel_tensao: "V"
@@ -21,7 +21,7 @@ dataset:
   dados_pessoais: nenhum
   eras:
     - {desde: "2026", mudanca: "esquema de 26 colunas e chave `CodInterrupcao` (antes, 18 colunas)"}
-  revisado_em: 2026-12-17
+  revisado_em: 2026-12-26
   versao_fetcher: 0.1.0
 ---
 
@@ -46,14 +46,14 @@ Interrupções de fornecimento nas redes das distribuidoras a partir de 2026, no
 | Unidade (uma linha) | uma interrupção do fornecimento (código de interrupção) em um conjunto de unidades consumidoras |
 | Granularidade | espacial: município, conjunto, alimentador e subestação; temporal: instante de início e fim da interrupção |
 | Formato bruto | um ZIP por ano com um CSV; separador ';', UTF-8, texto entre aspas, fim de linha CRLF |
-| Estado no lake | so-bruto |
+| Estado no lake | convertido |
 | Partições | `ano` |
 | Chave | — |
 | Colunas | 25 |
 | Unidades de medida | `mes`: mês; `nivel_tensao`: V; `quantidade_consumidores_afetados`: consumidores; `quantidade_consumidores_ativos`: consumidores |
 | Dados pessoais | nenhum |
 | Eras | 2026: esquema de 26 colunas e chave `CodInterrupcao` (antes, 18 colunas) |
-| Revisado em | 2026-12-17 |
+| Revisado em | 2026-12-26 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -104,7 +104,7 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 
 - Dataset `aneel/interrupcoes-v2`, partição `ano=`. `AnoCompetencia`, que repete o ano, é a própria partição e não é gravado no Parquet (igual ao ano do arquivo em todas as linhas conferidas).
 - Um arquivo do esquema antigo (18 colunas) na pasta `interrupcoes-v2` falha na conversão (o contrato não declara as colunas dele).
-- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`interrupcoes-v2.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
+- Estado: `convertido` na ficha desde a primeira conversão real, em 2026-12-26 (amostra: o ZIP de 2026, o único desta era): 8.802.960 linhas no bruto e 8.802.960 linhas no Parquet, tipos iguais aos do contrato de colunas e o mesmo número de valores não vazios em cada coluna. As colunas e os tipos do Parquet são iguais aos do esquema de referência (`interrupcoes-v2.schema.json`). O lake publicado ainda não inclui este dataset.
 
 ## Cuidados de uso
 

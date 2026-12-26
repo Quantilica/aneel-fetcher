@@ -12,7 +12,7 @@ dataset:
   unidade: "uma interrupção do fornecimento em um conjunto de unidades consumidoras"
   granularidade: {espacial: "conjunto de unidades consumidoras e subestação", temporal: "instante de início e fim da interrupção"}
   formato_bruto: "um ZIP por ano com um CSV; separador ';', UTF-8, texto entre aspas, fim de linha CRLF"
-  lake: {estado: so-bruto, particoes: [ano], chave: [], colunas: 17}
+  lake: {estado: convertido, particoes: [ano], chave: [], colunas: 17}
   unidades_de_medida:
     nivel_tensao: "V"
     quantidade_unidades_consumidoras: "unidades consumidoras"
@@ -21,7 +21,7 @@ dataset:
   eras:
     - {desde: "2017", mudanca: "esquema de 18 colunas, com `NumOrdemInterrupcao` como chave (até 2025)"}
     - {desde: "2026", mudanca: "esquema de 26 colunas e chave `CodInterrupcao`; vira o dataset `interrupcoes-v2`"}
-  revisado_em: 2026-12-17
+  revisado_em: 2026-12-26
   versao_fetcher: 0.1.0
 ---
 
@@ -46,14 +46,14 @@ Interrupções de fornecimento nas redes das distribuidoras de 2017 a 2025, uma 
 | Unidade (uma linha) | uma interrupção do fornecimento em um conjunto de unidades consumidoras |
 | Granularidade | espacial: conjunto de unidades consumidoras e subestação; temporal: instante de início e fim da interrupção |
 | Formato bruto | um ZIP por ano com um CSV; separador ';', UTF-8, texto entre aspas, fim de linha CRLF |
-| Estado no lake | so-bruto |
+| Estado no lake | convertido |
 | Partições | `ano` |
 | Chave | — |
 | Colunas | 17 |
 | Unidades de medida | `nivel_tensao`: V; `quantidade_unidades_consumidoras`: unidades consumidoras; `quantidade_consumidores_conjunto`: consumidores |
 | Dados pessoais | nenhum |
 | Eras | 2017: esquema de 18 colunas, com `NumOrdemInterrupcao` como chave (até 2025); 2026: esquema de 26 colunas e chave `CodInterrupcao`; vira o dataset `interrupcoes-v2` |
-| Revisado em | 2026-12-17 |
+| Revisado em | 2026-12-26 |
 | Versão do fetcher | 0.1.0 |
 
 ## Origem e coleta
@@ -96,7 +96,7 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 
 - Dataset `aneel/interrupcoes-v1`, partição `ano=` (do nome do arquivo). `NumAno`, que repete o ano, é a própria partição e não é gravado no Parquet (conferido: igual ao ano do arquivo em todas as linhas).
 - Um arquivo de 2026 (26 colunas) na pasta `interrupcoes-v1` falha na conversão (o contrato não declara as colunas dele) em vez de gerar um Parquet com colunas faltando.
-- Estado: este dataset ainda não está no lake de produção (estado `so-bruto` na ficha); a conversão tipada foi conferida em 2026-12-17 e o esquema de referência (`interrupcoes-v1.schema.json`) sai dela. O estado passa a `convertido` quando o dataset entrar no lake.
+- Estado: `convertido` na ficha desde a primeira conversão real, em 2026-12-26 (amostra: o ZIP de 2017, o menor da fonte): 3.474.016 linhas no bruto e 3.474.016 linhas no Parquet, tipos iguais aos do contrato de colunas e o mesmo número de valores não vazios em cada coluna. As colunas e os tipos do Parquet são iguais aos do esquema de referência (`interrupcoes-v1.schema.json`). O lake publicado ainda não inclui este dataset.
 
 ## Cuidados de uso
 
@@ -105,6 +105,7 @@ Tabela derivada do contrato de colunas do fetcher: "Coluna no lake" é o nome gr
 - **Fato gerador em texto livre**, com variações de grafia entre anos (`INTERNO` e `INTERNA`).
 - **Tipos e falhas.** O Parquet é tipado (veja a tabela Variáveis). Um valor fora do formato do contrato derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem fica no rodapé do Parquet (`quantilica.cast_nulls`).
 - Conversão tipada conferida em 2026-12-17 contra os arquivos reais da fonte (os ZIPs de 2017 (3.474.016 linhas) e de 2025 (19.424.656 linhas) por inteiro): nenhum valor falhou no cast.
+- **Linhas repetidas na fonte.** No ZIP de 2017 (conversão de 26/12/2026), 333.652 das 3.474.016 linhas são repetições exatas (descontada a data de geração), cerca de 10%; deduplique antes de contar interrupções. Não se mediu nos demais anos.
 
 ## Exemplos
 
