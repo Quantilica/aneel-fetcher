@@ -30,10 +30,6 @@ FIXTURE_OF = {
 }
 
 
-def test_documentacao_dos_dados() -> None:
-    docs.assert_fetcher_docs(DOCS, converter.datasets(), converter.source_id)
-
-
 @pytest.mark.parametrize("dataset", sorted(FIXTURE_OF))
 def test_dicionario_cobre_exatamente_as_colunas_do_contrato(dataset: str) -> None:
     """Todas as colunas do contrato estão no dicionário, e só elas."""

@@ -34,8 +34,7 @@ alto em vez de sumir com colunas.
 from __future__ import annotations
 
 import re
-from functools import cache, partial
-from importlib import resources
+from functools import partial
 from pathlib import Path
 
 try:
@@ -43,6 +42,7 @@ try:
         DatasetSpec,
         SpecLakeConverter,
     )
+    from quantilica.analytics.lake_comum import load_packaged_contract
     from quantilica.analytics.schema import DataContract
     from quantilica.core.lake import (
         Planned,
@@ -62,8 +62,6 @@ from aneel_fetcher import __version__
 SOURCE_ID = "aneel"
 
 CONTRACTS_PACKAGE = "aneel_fetcher"
-CONTRACTS_DIR = "contratos"
-CONTRACT_SUFFIX = ".columns.toml"
 
 #: Dialeto de aspas dos CSV da ANEEL, declarado em todos os datasets: campo de texto
 #: entre aspas duplas, e a aspa dentro do campo dobrada (``""``). Sem declarar, o
@@ -79,7 +77,6 @@ _SPAN = re.compile(r"_(\d{4})_(\d{4})$")
 _RAW_SUFFIXES = frozenset({".csv", ".zip", ".parquet"})
 
 
-@cache
 def contrato(dataset_id: str) -> DataContract:
     """Contrato de colunas empacotado de ``dataset_id`` (em cache).
 
@@ -90,16 +87,7 @@ def contrato(dataset_id: str) -> DataContract:
         FileNotFoundError: O dataset não tem contrato empacotado.
         ContratoInvalido: O contrato quebra as regras de um contrato tipado.
     """
-    recurso = (
-        resources.files(CONTRACTS_PACKAGE)
-        / CONTRACTS_DIR
-        / f"{dataset_id}{CONTRACT_SUFFIX}"
-    )
-    if not recurso.is_file():
-        raise FileNotFoundError(
-            f"sem contrato de colunas empacotado para {dataset_id!r}"
-        )
-    return DataContract.from_toml(recurso.read_text(encoding="utf-8"))
+    return load_packaged_contract(CONTRACTS_PACKAGE, dataset_id)
 
 
 def _ano(path: Path) -> dict[str, str | int | None]:

@@ -20,6 +20,7 @@ from quantilica.cli.sdk import (
 )
 from quantilica.cli.ui import get_console
 from quantilica.core.exceptions import TooManyRedirects
+from quantilica.core.lazy_convert import lazy_lake_convert
 from quantilica.core.registry import FetcherInfo
 from quantilica.core.sync import FreshnessPolicy
 
@@ -202,22 +203,11 @@ fetcher = AneelApp(
 catalog_module.set_client(AneelClient(client=fetcher.client))  # type: ignore[arg-type]
 
 
-def convert(
-    input_dir: Path,
-    lake_dir: Path,
-    *,
-    dataset: list[str] | None = None,
-    force: bool = False,
-) -> Any:
-    """Converte arquivos brutos de aneel para o lake Hive (Parquet)."""
-    try:
-        from aneel_fetcher import lake
-    except ImportError as exc:
-        raise ImportError(
-            "Conversão para o lake requer o extra 'analysis'. "
-            "Instale com: quantilica install aneel --extra analysis"
-        ) from exc
-    return lake.converter.convert(input_dir, lake_dir, datasets=dataset, force=force)
+convert = lazy_lake_convert(
+    "aneel_fetcher",
+    install_name="aneel",
+    doc="Converte arquivos brutos de aneel para o lake Hive (Parquet).",
+)
 
 
 def list_command(
