@@ -5,6 +5,12 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Alterado
+
+- A base do catálogo passa a vir do `quantilica-core`; ids, URLs, nomes de arquivo e o plano do `check` não mudam. O piso sobe para `quantilica-core>=0.43.0`.
+
 ## [0.2.1] - 2026-12-29
 
 ### Alterado
